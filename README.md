@@ -1,0 +1,94 @@
+# Preços de Combustíveis no Brasil — Pipeline de Dados, Análises e Machine Learning
+
+Projeto de portfólio de dados de ponta a ponta: ingestão de dados públicos da ANP e do IBGE, pipeline de limpeza e carga em PostgreSQL, 12 análises exploratórias, 2 modelos de machine learning e um dashboard executivo em Power BI.
+
+**Período coberto:** janeiro/2023 a maio/2026 (~2,76 milhões de registros de preço).
+**Fontes:** [Série Histórica de Preços de Combustíveis (ANP)](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis) e [IPCA (IBGE, API SIDRA)](https://sidra.ibge.gov.br/).
+
+---
+
+## Stack
+
+Python · PostgreSQL · pandas · psycopg2 · scikit-learn · Jupyter Notebook · Power BI Desktop
+
+## Arquitetura do pipeline
+
+```
+ANP (CSV mensal)  ──┐
+                     ├──► limpeza/normalização ──► PostgreSQL (schema estrela) ──┬──► 14 notebooks (análise + ML)
+IBGE/IPCA (API)  ────┘                                                            └──► tabelas resultado_* ──► Power BI
+```
+
+- **Ingestão** (`src/ingestion/`): baixa arquivos mensais da ANP e a série do IPCA via API do IBGE.
+- **Limpeza** (`src/transform/clean.py`): normaliza decimal com vírgula, encoding, categorias de produto, endereços incompletos — cada regra documentada com o caso real que a motivou.
+- **Carga** (`src/load/loader.py`): upsert idempotente em modelo dimensional (fato + dimensões) no PostgreSQL.
+- **Análise** (`notebooks/`): 14 notebooks, cada um validado com dado real antes de ser considerado concluído.
+- **Dashboard**: Power BI conectado direto ao Postgres, com 4 páginas (Visão Geral, Geografia, Concorrência, Anomalias & Previsão).
+- **Atualização**: `scripts/atualizar_projeto.py` automatiza baixar dado novo, recarregar o banco e reexportar os resultados — um comando por mês.
+
+## Estrutura do repositório
+
+```
+├── sql/                  # schema do banco + migrações
+├── src/
+│   ├── ingestion/        # download ANP + IPCA
+│   ├── transform/        # limpeza e normalização
+│   ├── load/             # carga no Postgres
+│   └── analysis/         # funções reutilizáveis pelos notebooks
+├── notebooks/            # as 14 análises, numeradas em ordem de execução
+├── scripts/
+│   ├── pipeline_mensal.py       # orquestra ingestão de meses novos
+│   ├── atualizar_projeto.py     # pipeline de atualização completo, 1 comando
+│   └── exploracao/              # scripts pontuais de investigação (histórico, não produção)
+├── tests/                # testes unitários da camada de limpeza
+└── HANDOFF.md            # estado técnico detalhado do projeto
+```
+
+## Como rodar
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+
+# banco de dados
+# (crie o banco `anp_combustiveis` no pgAdmin, depois rode em ordem:)
+# sql/schema.sql → sql/migracao_001_texto_livre.sql → sql/migracao_002_bandeira_uf_invalida.sql → sql/schema_resultados.sql
+
+cp .env.example .env   # preencha suas credenciais do Postgres
+
+# carga inicial completa (demora — baixa 3+ anos de dado)
+python scripts\pipeline_mensal.py
+python src\ingestion\ingest_ipca.py
+
+# análises
+jupyter notebook notebooks/
+
+# atualização mensal (depois da carga inicial)
+python scripts\atualizar_projeto.py
+```
+
+## Principais achados
+
+- **Inflação**: gasolina subiu **32,4%** no período (contra **17,2%** do IPCA geral) — validado de forma independente contra o IPCA oficial do IBGE, com divergência de só 1,5 ponto percentual entre as duas metodologias.
+- **Paridade etanol/gasolina**: compensa etanol de forma consistente só no cinturão de cana (MT, SP, MS, PR, GO, MG) — em quase todo o resto do país, nunca compensa.
+- **Concentração de mercado (HHI)**: a maioria dos municípios é competitiva, mas casos como Contagem/MG (75 postos, só 9 marcas distintas) mostram concentração real mesmo em cidades grandes.
+- **Difusão de preço**: aumentos se propagam mais rápido e mais completamente entre postos do que quedas — evidência de rigidez assimétrica de preço.
+- **Comportamento atípico**: uma rede específica ("Duque", região de Alphaville/Barueri-SP) aparece de forma consistente tanto como persistentemente cara (análise de outlier) quanto como mais volátil (análise de volatilidade) — dois métodos independentes convergindo no mesmo achado.
+- **Clustering de municípios**: 3 perfis de mercado identificados (concentrado-e-caro / competitivo-e-barato / instável), mas com separação estatística fraca (silhouette ~0,22) — reportado com essa ressalva, não vendido como categorização definitiva.
+- **Previsão de preço**: modelo de gradient boosting bate a baseline ingênua por margem modesta (~3% em MAE) — ganho real, mas pequeno, consistente com a dificuldade conhecida de prever preço de commodity em horizonte curto.
+
+## Limitações conhecidas
+
+- Abril/2026 foi publicado pela ANP em `.xlsx` em vez de `.csv` e precisou de carga manual (documentado em `scripts/exploracao/`).
+- O clustering de municípios tem separação estatística fraca entre 2 dos 3 grupos — tratado como estrutura contínua, não categorias rígidas.
+- "Competição vs. preço" usa número absoluto de postos, sem normalizar por população — uma extensão futura natural seria trazer dado populacional do IBGE.
+- A análise de sazonalidade mensal foi inconclusiva (só 3 anos completos de dado, com 2025 quebrando o padrão dos 2 anos anteriores) — reportado honestamente como tal, não forçado.
+
+## Dashboard Power BI
+
+4 páginas: Visão Geral (KPIs e evolução nacional), Geografia (preço por estado, ranking de bandeiras, paridade etanol/gasolina), Concorrência (HHI, competição vs. preço, clustering) e Anomalias & Previsão (postos atípicos, volatilidade, previsão vs. real).
+
+## Licença dos dados
+
+Dados públicos da ANP e do IBGE, sob suas respectivas políticas de dados abertos do governo brasileiro.

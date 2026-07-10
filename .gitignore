@@ -1,0 +1,28 @@
+# Credenciais -- NUNCA versionar
+.env
+
+# Ambiente virtual
+venv/
+.venv/
+
+# Dados brutos baixados (arquivos grandes, reproduzíveis via pipeline)
+data/raw/
+
+# Logs de execução do script de atualização
+logs/
+
+# Cache Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# VSCode (mantém settings.json compartilhado, ignora o resto)
+.vscode/*
+!.vscode/settings.json
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
