@@ -87,7 +87,25 @@ python scripts\atualizar_projeto.py
 
 ## Dashboard Power BI
 
-4 páginas: Visão Geral (KPIs e evolução nacional), Geografia (preço por estado, ranking de bandeiras, paridade etanol/gasolina), Concorrência (HHI, competição vs. preço, clustering) e Anomalias & Previsão (postos atípicos, volatilidade, previsão vs. real).
+4 páginas conectadas direto ao PostgreSQL, cada uma resumindo um grupo de análises do Jupyter.
+
+**Página 1 — Visão Geral:** KPIs (preço atual, variação mensal, inflação acumulada) e evolução do preço nacional vs. IPCA.
+
+![Visão Geral](docs/imagens/powerbi_pagina1_visao_geral.png)
+
+**Página 2 — Geografia:** preço médio por estado, ranking de bandeiras, paridade etanol/gasolina por estado.
+
+![Geografia](docs/imagens/powerbi_pagina2_geografia.png)
+
+**Página 3 — Concorrência:** distribuição do HHI, competição vs. preço, clusters de município.
+
+![Concorrência](docs/imagens/powerbi_pagina3_concorrencia.png)
+
+**Página 4 — Anomalias & Previsão:** postos com preço atípico, postos mais voláteis, previsão de preço vs. real.
+
+![Anomalias e Previsão](docs/imagens/powerbi_pagina4_anomalias_previsao.png)
+
+> O arquivo `.pbix` não está incluído no repositório — ele depende de uma conexão ativa com o PostgreSQL local, então não funcionaria fora da máquina onde foi construído. As imagens acima refletem o dashboard funcionando com o banco completo.
 
 ## Licença dos dados
 
