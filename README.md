@@ -2,7 +2,7 @@
 
 Projeto de portfólio de dados de ponta a ponta: ingestão de dados públicos da ANP e do IBGE, pipeline de limpeza e carga em PostgreSQL, 12 análises exploratórias, 2 modelos de machine learning e um dashboard executivo em Power BI.
 
-**Período coberto:** janeiro/2023 a maio/2026 (~2,76 milhões de registros de preço).
+**Período coberto:** janeiro/2023 a novembro/2026 (~3,33 milhões de registros de preço).
 **Fontes:** [Série Histórica de Preços de Combustíveis (ANP)](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis) e [IPCA (IBGE, API SIDRA)](https://sidra.ibge.gov.br/).
 
 ---
@@ -70,13 +70,13 @@ python scripts\atualizar_projeto.py
 
 ## Principais achados
 
-- **Inflação**: gasolina subiu **32,4%** no período (contra **17,2%** do IPCA geral) — validado de forma independente contra o IPCA oficial do IBGE, com divergência de só 1,5 ponto percentual entre as duas metodologias.
+- **Inflação**: gasolina subiu **28,8%** no período (contra **19,5%** do IPCA geral) — validado de forma independente contra o IPCA oficial do IBGE (subitem gasolina: 30,6%), com divergência de só 1,8 ponto percentual entre as duas metodologias.
 - **Paridade etanol/gasolina**: compensa etanol de forma consistente só no cinturão de cana (MT, SP, MS, PR, GO, MG) — em quase todo o resto do país, nunca compensa.
-- **Concentração de mercado (HHI)**: a maioria dos municípios é competitiva, mas casos como Contagem/MG (75 postos, só 9 marcas distintas) mostram concentração real mesmo em cidades grandes.
+- **Concentração de mercado (HHI)**: a maioria dos municípios é competitiva, mas casos como Contagem/MG (80 postos, só 10 marcas distintas, HHI ~2.978) mostram concentração real mesmo em cidades grandes.
 - **Difusão de preço**: aumentos se propagam mais rápido e mais completamente entre postos do que quedas — evidência de rigidez assimétrica de preço.
 - **Comportamento atípico**: uma rede específica ("Duque", região de Alphaville/Barueri-SP) aparece de forma consistente tanto como persistentemente cara (análise de outlier) quanto como mais volátil (análise de volatilidade) — dois métodos independentes convergindo no mesmo achado.
-- **Clustering de municípios**: 3 perfis de mercado identificados (concentrado-e-caro / competitivo-e-barato / instável), mas com separação estatística fraca (silhouette ~0,22) — reportado com essa ressalva, não vendido como categorização definitiva.
-- **Previsão de preço**: modelo de gradient boosting bate a baseline ingênua por margem modesta (~3% em MAE) — ganho real, mas pequeno, consistente com a dificuldade conhecida de prever preço de commodity em horizonte curto.
+- **Clustering de municípios**: 3 perfis de mercado identificados (concentrado-e-caro / competitivo-e-barato / instável), mas com separação estatística fraca (silhouette ~0,21) — reportado com essa ressalva, não vendido como categorização definitiva.
+- **Previsão de preço**: com a série atualizada até nov/2026, o modelo de gradient boosting **não** bate a baseline ingênua (MAE 0,0126 vs. 0,0109, ~16% pior) — no horizonte de 1 semana, o preço de hoje já é o melhor preditor do preço da semana seguinte, consistente com a dificuldade conhecida de prever preço de commodity em horizonte curto.
 
 ## Limitações conhecidas
 
