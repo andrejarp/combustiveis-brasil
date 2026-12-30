@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Combustíveis Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B13; --s1:#0E1422; --s2:#141C2E; --line:#1F2A40; --line2:#2A3753;
+  --text:#E7ECF6; --muted:#8B98B2; --faint:#566178;
+  --gas:#FFB547; --eth:#34D3A0; --die:#7C9CFF;
+  --good:#34D3A0; --bad:#FF6B6B;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Manrope','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1100px 420px at 12% -6%,rgba(255,181,71,.10),transparent 60%),radial-gradient(900px 380px at 100% 0%,rgba(124,156,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;text-wrap:balance}
+header.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:28px 0 18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#1a1204;background:linear-gradient(135deg,#FFC66E,#FF9F1C);box-shadow:0 8px 24px rgba(255,159,28,.28)}
+.logo svg{width:24px;height:24px}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.1;letter-spacing:-.01em}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta b{color:var(--text);font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(7,11,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.tabs a{display:flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--muted);padding:9px 14px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid transparent}
+nav.tabs a svg{width:17px;height:17px}
+nav.tabs a:hover{color:var(--text);background:var(--s1)}
+nav.tabs a[aria-current="page"]{color:var(--text);background:var(--s2);border-color:var(--line2)}
+nav.tabs a[aria-current="page"] svg{color:var(--gas)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gas);outline-offset:2px}
+main.wrap{padding:24px 20px 56px}
+@media (max-width:520px){main.wrap{padding:20px 16px 48px}}
+.tab{display:none;gap:18px}
+.tab.on{display:grid}
+.card{background:linear-gradient(180deg,var(--s1),#0B111D);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.card-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+h2{font-size:19px;letter-spacing:-.005em}
+.sub{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px}
+.kpi::after{content:"";position:absolute;inset:auto -30px -50px auto;width:130px;height:130px;border-radius:50%;background:var(--tint,var(--gas));opacity:.10;filter:blur(8px)}
+.kpi .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--tint,var(--gas));background:color-mix(in srgb,var(--tint,var(--gas)) 14%,transparent);border:1px solid color-mix(in srgb,var(--tint,var(--gas)) 28%,transparent)}
+.kpi .ic svg{width:19px;height:19px}
+.kpi .lb{margin-top:14px;color:var(--muted);font-size:13px;font-weight:600}
+.kpi .val{font-family:var(--display);font-size:clamp(30px,3.2vw,40px);font-weight:700;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:.5em;color:var(--muted);font-weight:500;margin-right:3px}
+.kpi .ft{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill.good{color:var(--good);background:rgba(52,211,160,.12)}
+.pill.bad{color:var(--bad);background:rgba(255,107,107,.12)}
+.chips,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg button{font:600 13px var(--body);color:var(--muted);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--line2)}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip[aria-pressed="false"] i{background:var(--faint)}
+.seg button[aria-pressed="true"]{color:#1a1204;background:var(--c,var(--gas));border-color:transparent}
+.chart{position:relative;width:100%;min-height:200px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:#1B2538;stroke-width:1}
+.ax{fill:var(--faint);font:500 11.5px var(--body);font-variant-numeric:tabular-nums}
+.cx{stroke:var(--line2);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;top:6px;pointer-events:none;background:#0A0F1A;border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font-size:12.5px;min-width:150px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:3}
+.tip b{display:block;margin-bottom:5px;color:var(--text)}
+.tip div{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip div span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
+.tip div em{font-style:normal;color:var(--text);font-weight:700}
+.jumps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.jumps>span{color:var(--muted);font-size:12.5px;align-self:center;margin-right:2px}
+.jump{display:inline-flex;gap:7px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.jump i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.jump b{font-weight:700}
+.insight{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,181,71,.07);border:1px solid rgba(255,181,71,.18);color:#F1DDB8;font-size:13.5px}
+.dp-axis{position:relative;height:18px;font-size:11.5px;color:var(--faint);margin:0 56px 4px var(--kw,38px)}
+.dp-axis span{position:absolute;top:0;white-space:nowrap}
+.dp-axis .l{left:0}.dp-axis .r{right:0}.dp-axis .m{transform:translateX(-50%);color:var(--muted)}
+.dp-row{display:grid;grid-template-columns:var(--kw,38px) 1fr 56px;align-items:center;height:25px;font-variant-numeric:tabular-nums}
+.dp-k{font-weight:700;font-size:12.5px;color:var(--text);white-space:nowrap}
+.dp-track{position:relative;height:100%}
+.dp-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.dp-ref{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--line2)}
+.dp-dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(7,11,19,.9)}
+.dp-dot.up{background:var(--bad)} .dp-dot.dn{background:var(--good)}
+.dp-v{text-align:right;font-size:12.5px;color:var(--muted)}
+.b-row{display:grid;grid-template-columns:minmax(110px,170px) 1fr 62px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #141C2D;font-variant-numeric:tabular-nums}
+.b-row:last-child{border-bottom:0}
+.b-k span{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.b-k small{display:block;color:var(--faint);font-size:11.5px}
+.b-track{height:9px;border-radius:5px;background:#141C2D;overflow:hidden}
+.b-track i{display:block;height:100%;border-radius:5px}
+.b-v{text-align:right;font-size:13px;font-weight:700}
+.stackbar{display:flex;height:46px;border-radius:12px;overflow:hidden;gap:3px}
+.stackbar div{display:flex;align-items:center;justify-content:center;font:700 14px var(--display);color:#111;min-width:34px}
+.hhi-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.hhi-list div{border-left:3px solid var(--c);padding:2px 0 2px 12px}
+.hhi-list b{display:block;font:700 22px var(--display);font-variant-numeric:tabular-nums}
+.hhi-list span{display:block;color:var(--muted);font-size:12.5px}
+.cl h3{font-size:18px;margin-top:10px}
+.cl .tag{color:var(--muted);font-size:13px;margin:2px 0 14px}
+.cl .big{font:700 34px var(--display);font-variant-numeric:tabular-nums;line-height:1}
+.cl .big small{font:500 13px var(--body);color:var(--muted);margin-left:6px}
+.cl .share{height:6px;border-radius:3px;background:#141C2D;margin:10px 0 16px;overflow:hidden}
+.cl .share i{display:block;height:100%;background:var(--c)}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px;margin-bottom:9px;font-variant-numeric:tabular-nums}
+.m span{color:var(--muted)} .m b{text-align:right}
+.m .tr{grid-column:1/-1;height:5px;border-radius:3px;background:#141C2D;overflow:hidden}
+.m .tr i{display:block;height:100%;background:var(--c);opacity:.85}
+.cl .ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.cl .ex b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:left;font-weight:600;padding:0 8px 8px}
+td{padding:9px 8px;border-top:1px solid #141C2D;font-size:13px;vertical-align:middle}
+td.n{text-align:right} th.n{text-align:right}
+td .nm{font-weight:600;display:block;line-height:1.25}
+td small{color:var(--faint);font-size:11.5px}
+.rk{width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;background:var(--s2);color:var(--muted);font-size:11.5px;font-weight:700}
+.note{margin:14px 0 0;color:var(--faint);font-size:12px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--faint);font-size:12.5px}
+.scroll{overflow-x:auto}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
+@media (max-width:520px){.wrap{padding:0 16px}.kpis{grid-template-columns:1fr}.card{padding:16px}.hhi-list{grid-template-columns:1fr}.b-row{grid-template-columns:1fr 54px;}.b-track{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.hm{display:grid;grid-template-columns:38px repeat(var(--n),minmax(0,1fr));gap:2px;font-size:11px;font-variant-numeric:tabular-nums}
+.hm-c{color:var(--faint);text-align:center;padding-bottom:3px;font-weight:600}
+.hm-r{color:var(--muted);font-weight:700;align-self:center;font-size:12px}
+.hm-x{height:22px;border-radius:4px;display:grid;place-items:center;color:#0A0F1A;font-weight:700;font-size:10.5px}
+.hm-leg{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--faint);font-size:11.5px}
+.hm-leg i{display:block;height:8px;width:120px;border-radius:4px}
+.meth{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;color:var(--faint);font-size:12.5px}
+.meth summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:12.5px;list-style:none}
+.meth summary::before{content:"+";display:inline-block;width:16px;color:var(--gas)}
+.meth[open] summary::before{content:"−"}
+.meth p{margin:8px 0 0;line-height:1.55}
+.sec{display:flex;align-items:center;gap:12px;margin:10px 0 -4px;color:var(--muted);font:600 12px var(--body);letter-spacing:.09em;text-transform:uppercase}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(124,156,255,.14);color:#B8C7FF}
+.badge.g{background:rgba(52,211,160,.14);color:#7FE6C3}.badge.a{background:rgba(255,181,71,.14);color:#FFD08A}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.stk{display:flex;align-items:flex-end;gap:3px;height:230px}
+.stk>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0;position:relative}
+.stk>div i{display:block;width:100%}
+.stk>div:first-child i:first-child{border-radius:0 0 0 6px}
+.stk-x{display:flex;gap:3px;margin-top:6px;font-size:10.5px;color:var(--faint)}
+.stk-x span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.tbl-sm td,.tbl-sm th{padding:7px 8px}
+.empty{padding:26px;border:1px dashed var(--line2);border-radius:14px;color:var(--muted);text-align:center}
+.cols2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media (max-width:980px){.cols2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" id="logo"></span>
+      <div>
+        <h1>Combustíveis no Brasil</h1>
+        <p>Preços de revenda por posto, município e bandeira</p>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+</div>
+<nav class="tabs" aria-label="Seções do painel"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+  <section class="tab" id="tab-visao-geral">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>Preço médio mensal por combustível</h2><p class="sub">R$ por litro, média de todos os postos coletados no mês. Gasolina = comum (sem aditivada); diesel = comum + S10.</p></div>
+        <div class="chips" id="chips-price"></div>
+      </div>
+      <div class="chart" id="ch-price"></div>
+      <div class="jumps" id="jumps"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><h2>Gasolina contra a inflação</h2><p class="sub" id="infl-sub"></p></div><div class="chips" id="chips-infl"></div></div>
+      <div class="chart" id="ch-infl"></div>
+      <p class="insight" id="infl-insight"></p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-geografia">
+    <div class="card-h" style="margin:0">
+      <div><h2>Onde cada combustível é mais caro</h2><p class="sub" id="geo-sub"></p></div>
+      <div class="seg" id="fuelseg" role="group" aria-label="Combustível"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Preço médio por estado</h2>
+        <p class="sub" id="uf-sub"></p>
+        <div style="height:14px"></div>
+        <div id="uf-plot"></div>
+        <p class="insight" id="uf-insight"></p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Preço médio por bandeira</h2>
+          <p class="sub">Bandeiras com 100 postos ou mais em cada combustível</p>
+          <div style="height:14px"></div>
+          <div id="band-plot"></div>
+          <p class="note" id="band-note"></p>
+        </div>
+        <div class="card">
+          <h2>Quando o etanol compensa</h2>
+          <p class="sub">Share de semanas com etanol a até 70% do preço da gasolina, por estado</p>
+          <div style="height:10px"></div>
+          <div id="par"></div>
+          <p class="insight" id="par-insight"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-concorrencia">
+    <div class="card">
+      <div class="card-h"><div><h2>Concentração de mercado nos municípios</h2><p class="sub" id="hhi-sub"></p></div></div>
+      <div class="stackbar" id="hhi-bar" role="img" aria-label="Municípios por faixa de concentração"></div>
+      <div class="hhi-list" id="hhi-list"></div>
+    </div>
+    <div>
+      <div class="card-h" style="margin:4px 0 12px"><div><h2>Perfis de município</h2><p class="sub">Agrupamento por preço, número de postos, HHI, dispersão e volatilidade. Valores são médias de cada grupo.</p></div></div>
+      <div class="grid3" id="clusters"></div>
+      <p class="note">Os nomes dos perfis são uma leitura automática das médias de cada grupo (regra no script gerar_painel_html.py), não vêm do modelo.</p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-anomalias">
+    <div class="kpis" id="an-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Postos persistentemente caros</h2>
+        <p class="sub">Os 10 maiores desvios em relação ao esperado para o município</p>
+        <div class="scroll" style="margin-top:14px"><table id="tb-caros"></table></div>
+        <p class="insight" id="caros-insight"></p>
+      </div>
+      <div class="card">
+        <h2>Postos mais voláteis</h2>
+        <p class="sub">Volatilidade residual dos preços, os 15 maiores</p>
+        <div style="height:10px"></div>
+        <div id="vol"></div>
+        <p class="insight" id="vol-insight"></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>Previsão semanal da gasolina</h2><p class="sub">Gasolina comum, média semanal de todos os postos (notebook 14). Preço real contra o modelo e contra a previsão ingênua (semana anterior)</p></div>
+        <div class="chips" id="chips-fc"></div>
+      </div>
+      <div class="chart" id="ch-fc"></div>
+      <p class="insight" id="fc-insight"></p>
+    </div>
+    <p class="note" style="margin:0">Desvio e volatilidade aparecem como estão gravados nas tabelas de resultado do modelo; a unidade não está documentada lá.</p>
+  </section>
+  <section class="tab" id="tab-series"></section>
+  <section class="tab" id="tab-dinamica"></section>
+  <section class="tab" id="tab-regioes"></section>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+/* ---------- dados: injetados por scripts/gerar_painel_html.py (não edite aqui) ---------- */
+const DADOS={"LAB": ["jan/23", "fev/23", "mar/23", "abr/23", "mai/23", "jun/23", "jul/23", "ago/23", "set/23", "out/23", "nov/23", "dez/23", "jan/24", "fev/24", "mar/24", "abr/24", "mai/24", "jun/24", "jul/24", "ago/24", "set/24", "out/24", "nov/24", "dez/24", "jan/25", "fev/25", "mar/25", "abr/25", "mai/25", "jun/25", "jul/25", "ago/25", "set/25", "out/25", "nov/25", "dez/25", "jan/26", "fev/26", "mar/26", "abr/26", "mai/26", "jun/26", "jul/26", "ago/26", "set/26", "out/26", "nov/26"], "P": {"gas": [5.045, 5.101, 5.514, 5.507, 5.402, 5.393, 5.609, 5.713, 5.84, 5.765, 5.676, 5.635, 5.609, 5.774, 5.765, 5.822, 5.872, 5.864, 6.035, 6.117, 6.095, 6.103, 6.105, 6.144, 6.184, 6.367, 6.35, 6.316, 6.284, 6.226, 6.211, 6.182, 6.192, 6.215, 6.188, 6.203, 6.326, 6.312, 6.603, 6.762, 6.678, 6.657, 6.618, 6.568, 6.558, 6.537, 6.5], "eth": [4.071, 4.016, 4.131, 4.164, 4.179, 4.006, 4.076, 3.944, 3.949, 3.9, 3.849, 3.777, 3.702, 3.813, 3.827, 3.997, 4.06, 4.048, 4.224, 4.281, 4.254, 4.233, 4.236, 4.274, 4.369, 4.546, 4.543, 4.506, 4.484, 4.42, 4.376, 4.366, 4.423, 4.449, 4.444, 4.53, 4.709, 4.768, 4.864, 4.868, 4.613, 4.447, 4.342, 4.246, 4.318, 4.37, 4.462], "die": [6.411, 6.149, 5.951, 5.815, 5.439, 5.092, 5.021, 5.596, 6.172, 6.189, 6.186, 6.032, 5.962, 5.997, 5.959, 5.974, 5.977, 5.965, 6.028, 6.039, 6.028, 6.038, 6.059, 6.122, 6.165, 6.46, 6.436, 6.323, 6.171, 6.075, 6.083, 6.103, 6.097, 6.083, 6.089, 6.094, 6.141, 6.131, 7.053, 7.419, 7.149, 7.029, 6.89, 6.814, 7.026, 7.243, 7.204]}, "IDX": {"anp": [100.0, 101.12, 109.31, 109.16, 107.09, 106.9, 111.19, 113.25, 115.76, 114.29, 112.53, 111.71, 111.18, 114.46, 114.29, 115.41, 116.4, 116.24, 119.64, 121.25, 120.83, 120.98, 121.03, 121.79, 122.58, 126.22, 125.88, 125.21, 124.56, 123.43, 123.13, 122.55, 122.74, 123.21, 122.66, 122.97, 125.39, 125.12, 130.89, 134.05, 132.38, 131.96, 131.19, 130.21, 130.0, 129.59, 128.84], "ipg": [100.83, 102.0, 110.5, 109.92, 107.8, 106.57, 111.63, 113.02, 116.18, 114.41, 112.47, 112.09, 111.74, 115.02, 115.26, 116.99, 117.51, 118.26, 121.99, 122.81, 122.66, 122.5, 122.3, 122.96, 123.71, 127.15, 127.8, 127.36, 126.51, 126.08, 125.44, 124.26, 125.19, 125.56, 125.03, 125.25, 127.83, 127.06, 132.89, 135.36, 133.38, 133.22, 131.4, 130.62, 132.2, 131.46, 130.61], "ipc": [100.53, 101.37, 102.09, 102.72, 102.95, 102.87, 102.99, 103.23, 103.5, 103.75, 104.04, 104.62, 105.06, 105.93, 106.1, 106.5, 107.0, 107.22, 107.63, 107.61, 108.08, 108.68, 109.11, 109.68, 109.85, 111.29, 111.91, 112.39, 112.69, 112.96, 113.25, 113.13, 113.67, 113.77, 113.98, 114.35, 114.73, 115.53, 116.55, 117.33, 118.01, 118.2, 118.28, 117.9, 118.87, 119.04, 119.47]}, "KPI": {"preco": 6.5, "varMes": -0.566, "anp": 28.84, "ipg": 30.61, "ipc": 19.47}, "UF": {"AC": [7.114, 5.105, 7.417], "AL": [6.227, 4.748, 6.351], "AM": [6.878, 4.927, 6.677], "AP": [5.813, 5.349, 6.441], "BA": [6.319, 4.622, 6.324], "CE": [6.251, 4.93, 6.315], "DF": [6.058, 4.142, 6.119], "ES": [6.089, 4.484, 6.072], "GO": [6.045, 4.117, 6.093], "MA": [6.005, 4.831, 6.158], "MG": [5.906, 4.075, 6.086], "MS": [6.019, 3.959, 6.283], "MT": [6.131, 3.864, 6.368], "PA": [6.207, 4.77, 6.512], "PB": [5.928, 4.373, 6.119], "PE": [6.136, 4.619, 6.037], "PI": [5.939, 4.509, 6.251], "PR": [6.144, 4.213, 6.114], "RJ": [6.035, 4.511, 6.243], "RN": [6.237, 4.909, 6.386], "RO": [6.688, 5.173, 6.633], "RR": [6.607, 5.157, 6.8], "RS": [5.999, 4.804, 6.152], "SC": [6.096, 4.599, 6.192], "SE": [6.282, 4.716, 6.007], "SP": [5.888, 3.872, 6.19], "TO": [6.287, 4.641, 6.088]}, "BAND": {"Bandeira branca": [5.935, 4.141, 6.131], "Ipiranga": [6.086, 4.252, 6.255], "Vibra": [6.184, 4.41, 6.313], "Raízen": [6.061, 4.241, 6.207], "Vibra Energia": [5.823, 4.227, 6.034], "Ale": [6.027, 4.304, 6.184], "Sabbá": [6.206, 4.817, 6.358], "Alesat": [5.798, 4.226, 6.017]}, "PAR": {"AL": [94, 0.7569, 0.0213], "BA": [205, 0.7365, 0.1171], "CE": [205, 0.7904, 0.0], "ES": [186, 0.7377, 0.043], "GO": [205, 0.6839, 0.6293], "MA": [181, 0.8021, 0.0], "MG": [205, 0.693, 0.6], "MS": [41, 0.6713, 0.7073], "MT": [200, 0.6311, 0.92], "PA": [39, 0.7376, 0.0], "PB": [168, 0.739, 0.0833], "PE": [205, 0.7549, 0.0], "PR": [205, 0.6875, 0.7463], "RJ": [205, 0.7507, 0.0], "RS": [205, 0.8036, 0.0], "SC": [205, 0.7533, 0.0341], "SP": [205, 0.6595, 0.8341]}, "HHI": [["Competitivo", 244, 1117, "#5EE6B8"], ["Moderadamente concentrado", 178, 1852, "#FFB547"], ["Altamente concentrado", 37, 3231, "#FF6B6B"]], "CL": [{"n": 159, "p": 6.27, "pt": 17.2, "h": 1929, "d": 0.0638, "v": 0.0145, "nome": "Pequenos e concentrados", "cor": "#FF8A65", "tag": "Mais caro, menos postos, mais concentrado", "ex": "Santo Antonio da Platina, Muriae, Gramado, Palmeira dos Indios, Saquarema, Colatina"}, {"n": 233, "p": 5.902, "pt": 43.7, "h": 1300, "d": 0.0797, "v": 0.0158, "nome": "Mercados maduros", "cor": "#4CC9F0", "tag": "Mais barato, mais postos, menos concentrado", "ex": "Indaiatuba, Presidente Prudente, Aracatuba, Castanhal, Osasco, Arapongas"}, {"n": 67, "p": 6.038, "pt": 31.4, "h": 1674, "d": 0.0821, "v": 0.0287, "nome": "Instáveis", "cor": "#B388FF", "tag": "Volatilidade 1,9x a dos outros", "ex": "Alagoinhas, Caucaia, Ipira, Luziania, Ouro Preto, Ararangua"}], "CAROS": [["Posto Villa Lobos", "Vibra", 88, 0.3793, "São Paulo"], ["Auto Posto Duque Berrini", "Vibra", 105, 0.3631, "São Paulo"], ["Auto Posto Duque Piratinins", "Vibra", 65, 0.3627, "São Paulo"], ["Auto Posto Duque City", "Vibra", 94, 0.3622, "São Paulo"], ["Auto Posto Duque Zagottis", "Vibra", 128, 0.3569, "São Paulo"], ["Auto Posto Duque Centro", "Vibra Energia", 11, 0.3392, "São Paulo"], ["Auto Posto Duque Reboucas-i", "Vibra Energia", 25, 0.336, "São Paulo"], ["Auto Posto Maranelo Ii", "Raízen", 80, 0.3327, "São Paulo"], ["Auto Posto Duque Panamby Um", "Ipiranga", 41, 0.3326, "São Paulo"], ["Sena Park Auto Posto", "Raízen", 203, 0.3315, "São Paulo"]], "NCAROS": [61, 0.176], "NBARATOS": [98, -0.0848], "VOL": [["Centro Automotivo Tatuí", "Ipiranga", "Tatuí", 0.1766], ["Auto Posto Nova União", "Vibra", "Barueri", 0.1298], ["Posto de Serviços Duque Alphaville", "Vibra", "Barueri", 0.1157], ["Auto Posto Áustria", "Vibra", "São Paulo", 0.1089], ["Super Posto Fortaleza", "Vibra", "Barueri", 0.0901], ["Tambore Serviços Automotivos", "Vibra", "Barueri", 0.089], ["Betha Serviços Automotivos", "Vibra", "Barueri", 0.0887], ["Auto Posto Maranelo Ii", "Raízen", "São Paulo", 0.0815], ["Ponto Com Posto de Abastecimento e Serviços", "Ipiranga", "Barueri", 0.0813], ["Salviano de Oliveira & Cia", "Ipiranga", "Barretos", 0.0763], ["Bethaville Auto Posto", "Vibra", "Barueri", 0.0754], ["Auto Posto Morro Azul de Itatiba", "Raízen", "Itatiba", 0.0718], ["Posto Imperador D. Pedro I", "Vibra", "Valinhos", 0.0717], ["Auto Posto Duque Barueri", "Vibra", "Barueri", 0.0649], ["Posto Ariston de Carapicuíba", "Ipiranga", "Carapicuíba", 0.0649]], "FC": {"l": ["S38", "S39", "S40", "S41", "S42", "S43", "S44", "S45", "S46", "S47", "S48", "S49"], "real": [6.565, 6.57, 6.568, 6.565, 6.548, 6.519, 6.505, 6.496, 6.511, 6.493, 6.5, 6.497], "mod": [6.564, 6.566, 6.574, 6.574, 6.571, 6.557, 6.521, 6.511, 6.516, 6.518, 6.494, 6.501], "base": [6.558, 6.565, 6.57, 6.568, 6.565, 6.548, 6.519, 6.505, 6.496, 6.511, 6.493, 6.5]}, "META": {"coletas": 3327624, "postos": 15121, "municipios": 462, "inicio": "jan/2023", "fim": "nov/2026", "ultima_coleta": "30/11/2026", "gerado_em": "13/12/2026 15:12"}, "AV": {"indice": {"gas": {"constante": [5.131, 5.059, 5.004, 4.989, 5.115, 5.088, 5.068, 5.081, 5.227, 5.546, 5.516, 5.485, 5.453, 5.477, 5.481, 5.484, 5.492, 5.504, 5.48, 5.439, 5.246, 5.219, 5.403, 5.391, 5.35, 5.357, 5.647, 5.614, 5.573, 5.53, 5.51, 5.511, 5.626, 5.853, 5.837, 5.829, 5.812, 5.803, 5.782, 5.78, 5.759, 5.735, 5.699, 5.666, 5.649, 5.654, 5.644, 5.63, 5.62, 5.605, 5.592, 5.574, 5.571, 5.575, 5.567, 5.553, 5.557, 5.732, 5.735, 5.729, 5.716, 5.716, 5.71, 5.718, 5.716, 5.735, 5.758, 5.786, 5.816, 5.822, 5.828, 5.828, 5.82, 5.819, 5.818, 5.819, 5.829, 5.832, 5.841, 5.942, 6.088, 6.095, 6.103, 6.107, 6.103, 6.093, 6.086, 6.082, 6.08, 6.077, 6.072, 6.064, 6.071, 6.078, 6.086, 6.081, 6.077, 6.08, 6.082, 6.077, 6.091, 6.118, 6.122, 6.119, 6.121, 6.119, 6.13, 6.162, 6.178, 6.31, 6.334, 6.327, 6.322, 6.321, 6.315, 6.315, 6.302, 6.287, 6.286, 6.278, 6.266, 6.257, 6.25, 6.245, 6.24, 6.229, 6.218, 6.187, 6.183, 6.186, 6.178, 6.174, 6.171, 6.163, 6.156, 6.156, 6.16, 6.156, 6.142, 6.141, 6.144, 6.16, 6.165, 6.173, 6.181, 6.185, 6.181, 6.162, 6.159, 6.157, 6.158, 6.157, 6.163, 6.168, 6.177, 6.193, 6.2, 6.273, 6.3, 6.305, 6.303, 6.289, 6.286, 6.282, 6.277, 6.283, 6.457, 6.646, 6.783, 6.78, 6.782, 6.769, 6.73, 6.685, 6.682, 6.671, 6.653, 6.642, 6.635, 6.643, 6.652, 6.652, 6.639, 6.617, 6.606, 6.586, 6.592, 6.577, 6.558, 6.54, 6.534, 6.523, 6.539, 6.552, 6.562, 6.557, 6.556, 6.54, 6.508, 6.488, 6.488, 6.497, 6.48, 6.481, 6.475], "simples": [5.117, 5.044, 4.99, 4.992, 5.124, 5.099, 5.085, 5.084, 5.258, 5.557, 5.533, 5.506, 5.475, 5.505, 5.501, 5.506, 5.514, 5.524, 5.498, 5.469, 5.266, 5.239, 5.43, 5.41, 5.374, 5.378, 5.67, 5.637, 5.594, 5.557, 5.535, 5.538, 5.667, 5.887, 5.871, 5.858, 5.845, 5.84, 5.816, 5.811, 5.8, 5.768, 5.728, 5.699, 5.679, 5.679, 5.676, 5.672, 5.659, 5.643, 5.626, 5.612, 5.62, 5.618, 5.615, 5.599, 5.603, 5.776, 5.781, 5.778, 5.766, 5.768, 5.759, 5.766, 5.768, 5.778, 5.806, 5.823, 5.86, 5.861, 5.872, 5.876, 5.863, 5.87, 5.858, 5.86, 5.871, 5.866, 5.864, 5.969, 6.111, 6.119, 6.122, 6.135, 6.116, 6.111, 6.102, 6.102, 6.104, 6.099, 6.087, 6.093, 6.095, 6.097, 6.111, 6.105, 6.105, 6.102, 6.1, 6.113, 6.123, 6.146, 6.149, 6.156, 6.157, 6.15, 6.162, 6.204, 6.217, 6.357, 6.376, 6.371, 6.365, 6.364, 6.354, 6.354, 6.337, 6.334, 6.33, 6.325, 6.305, 6.299, 6.288, 6.283, 6.279, 6.276, 6.254, 6.225, 6.221, 6.225, 6.224, 6.217, 6.212, 6.2, 6.183, 6.185, 6.194, 6.189, 6.162, 6.179, 6.181, 6.198, 6.202, 6.219, 6.22, 6.222, 6.213, 6.192, 6.194, 6.181, 6.19, 6.186, 6.191, 6.195, 6.199, 6.216, 6.228, 6.297, 6.33, 6.337, 6.335, 6.322, 6.314, 6.31, 6.3, 6.307, 6.482, 6.668, 6.809, 6.798, 6.795, 6.784, 6.748, 6.706, 6.697, 6.689, 6.668, 6.657, 6.648, 6.657, 6.669, 6.666, 6.65, 6.631, 6.614, 6.603, 6.605, 6.593, 6.576, 6.56, 6.549, 6.537, 6.558, 6.565, 6.57, 6.568, 6.565, 6.548, 6.519, 6.505, 6.496, 6.511, 6.493, 6.5, 6.497], "vies_max_pct": 0.90153, "var_total_constante_pct": 26.19372, "var_total_simples_pct": 26.96893}, "labels": ["02/01/23", "09/01/23", "16/01/23", "23/01/23", "30/01/23", "06/02/23", "13/02/23", "20/02/23", "27/02/23", "06/03/23", "13/03/23", "20/03/23", "27/03/23", "03/04/23", "10/04/23", "17/04/23", "24/04/23", "01/05/23", "08/05/23", "15/05/23", "22/05/23", "29/05/23", "05/06/23", "12/06/23", "19/06/23", "26/06/23", "03/07/23", "10/07/23", "17/07/23", "24/07/23", "31/07/23", "07/08/23", "14/08/23", "21/08/23", "28/08/23", "04/09/23", "11/09/23", "18/09/23", "25/09/23", "02/10/23", "09/10/23", "16/10/23", "23/10/23", "30/10/23", "06/11/23", "13/11/23", "20/11/23", "27/11/23", "04/12/23", "11/12/23", "18/12/23", "25/12/23", "01/01/24", "08/01/24", "15/01/24", "22/01/24", "29/01/24", "05/02/24", "12/02/24", "19/02/24", "26/02/24", "04/03/24", "11/03/24", "18/03/24", "25/03/24", "01/04/24", "08/04/24", "15/04/24", "22/04/24", "29/04/24", "06/05/24", "13/05/24", "20/05/24", "27/05/24", "03/06/24", "10/06/24", "17/06/24", "24/06/24", "01/07/24", "08/07/24", "15/07/24", "22/07/24", "29/07/24", "05/08/24", "12/08/24", "19/08/24", "26/08/24", "02/09/24", "09/09/24", "16/09/24", "23/09/24", "30/09/24", "07/10/24", "14/10/24", "21/10/24", "28/10/24", "04/11/24", "11/11/24", "18/11/24", "25/11/24", "02/12/24", "09/12/24", "16/12/24", "23/12/24", "30/12/24", "06/01/25", "13/01/25", "20/01/25", "27/01/25", "03/02/25", "10/02/25", "17/02/25", "24/02/25", "03/03/25", "10/03/25", "17/03/25", "24/03/25", "31/03/25", "07/04/25", "14/04/25", "21/04/25", "28/04/25", "05/05/25", "12/05/25", "19/05/25", "26/05/25", "02/06/25", "09/06/25", "16/06/25", "23/06/25", "30/06/25", "07/07/25", "14/07/25", "21/07/25", "28/07/25", "04/08/25", "11/08/25", "18/08/25", "25/08/25", "01/09/25", "08/09/25", "15/09/25", "22/09/25", "29/09/25", "06/10/25", "13/10/25", "20/10/25", "27/10/25", "03/11/25", "10/11/25", "17/11/25", "24/11/25", "01/12/25", "08/12/25", "15/12/25", "22/12/25", "29/12/25", "05/01/26", "12/01/26", "19/01/26", "26/01/26", "02/02/26", "09/02/26", "16/02/26", "23/02/26", "02/03/26", "09/03/26", "16/03/26", "23/03/26", "30/03/26", "06/04/26", "13/04/26", "20/04/26", "27/04/26", "04/05/26", "11/05/26", "18/05/26", "25/05/26", "01/06/26", "08/06/26", "15/06/26", "22/06/26", "29/06/26", "06/07/26", "13/07/26", "20/07/26", "27/07/26", "03/08/26", "10/08/26", "17/08/26", "24/08/26", "31/08/26", "07/09/26", "14/09/26", "21/09/26", "28/09/26", "05/10/26", "12/10/26", "19/10/26", "26/10/26", "02/11/26", "09/11/26", "16/11/26", "23/11/26", "30/11/26"], "datas": ["2023-01-02", "2023-01-09", "2023-01-16", "2023-01-23", "2023-01-30", "2023-02-06", "2023-02-13", "2023-02-20", "2023-02-27", "2023-03-06", "2023-03-13", "2023-03-20", "2023-03-27", "2023-04-03", "2023-04-10", "2023-04-17", "2023-04-24", "2023-05-01", "2023-05-08", "2023-05-15", "2023-05-22", "2023-05-29", "2023-06-05", "2023-06-12", "2023-06-19", "2023-06-26", "2023-07-03", "2023-07-10", "2023-07-17", "2023-07-24", "2023-07-31", "2023-08-07", "2023-08-14", "2023-08-21", "2023-08-28", "2023-09-04", "2023-09-11", "2023-09-18", "2023-09-25", "2023-10-02", "2023-10-09", "2023-10-16", "2023-10-23", "2023-10-30", "2023-11-06", "2023-11-13", "2023-11-20", "2023-11-27", "2023-12-04", "2023-12-11", "2023-12-18", "2023-12-25", "2024-01-01", "2024-01-08", "2024-01-15", "2024-01-22", "2024-01-29", "2024-02-05", "2024-02-12", "2024-02-19", "2024-02-26", "2024-03-04", "2024-03-11", "2024-03-18", "2024-03-25", "2024-04-01", "2024-04-08", "2024-04-15", "2024-04-22", "2024-04-29", "2024-05-06", "2024-05-13", "2024-05-20", "2024-05-27", "2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24", "2024-07-01", "2024-07-08", "2024-07-15", "2024-07-22", "2024-07-29", "2024-08-05", "2024-08-12", "2024-08-19", "2024-08-26", "2024-09-02", "2024-09-09", "2024-09-16", "2024-09-23", "2024-09-30", "2024-10-07", "2024-10-14", "2024-10-21", "2024-10-28", "2024-11-04", "2024-11-11", "2024-11-18", "2024-11-25", "2024-12-02", "2024-12-09", "2024-12-16", "2024-12-23", "2024-12-30", "2025-01-06", "2025-01-13", "2025-01-20", "2025-01-27", "2025-02-03", "2025-02-10", "2025-02-17", "2025-02-24", "2025-03-03", "2025-03-10", "2025-03-17", "2025-03-24", "2025-03-31", "2025-04-07", "2025-04-14", "2025-04-21", "2025-04-28", "2025-05-05", "2025-05-12", "2025-05-19", "2025-05-26", "2025-06-02", "2025-06-09", "2025-06-16", "2025-06-23", "2025-06-30", "2025-07-07", "2025-07-14", "2025-07-21", "2025-07-28", "2025-08-04", "2025-08-11", "2025-08-18", "2025-08-25", "2025-09-01", "2025-09-08", "2025-09-15", "2025-09-22", "2025-09-29", "2025-10-06", "2025-10-13", "2025-10-20", "2025-10-27", "2025-11-03", "2025-11-10", "2025-11-17", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22", "2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06", "2026-04-13", "2026-04-20", "2026-04-27", "2026-05-04", "2026-05-11", "2026-05-18", "2026-05-25", "2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29", "2026-07-06", "2026-07-13", "2026-07-20", "2026-07-27", "2026-08-03", "2026-08-10", "2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"], "lacunas": 0, "n_postos_semana_med": 4335, "eth": {"constante": [4.175, 4.128, 4.059, 3.999, 4.02, 4.011, 4.001, 4.005, 4.061, 4.145, 4.13, 4.105, 4.085, 4.087, 4.104, 4.168, 4.256, 4.297, 4.258, 4.174, 4.056, 4.007, 4.016, 4.0, 3.971, 3.97, 4.144, 4.107, 4.03, 3.956, 3.908, 3.875, 3.88, 3.921, 3.912, 3.904, 3.902, 3.896, 3.884, 3.871, 3.859, 3.846, 3.828, 3.818, 3.807, 3.814, 3.804, 3.793, 3.774, 3.754, 3.713, 3.682, 3.671, 3.66, 3.642, 3.624, 3.64, 3.757, 3.783, 3.78, 3.774, 3.778, 3.772, 3.776, 3.79, 3.848, 3.917, 3.989, 4.031, 4.032, 4.029, 4.026, 4.015, 4.009, 4.008, 4.007, 4.019, 4.026, 4.049, 4.137, 4.255, 4.287, 4.282, 4.272, 4.268, 4.259, 4.252, 4.242, 4.248, 4.232, 4.215, 4.204, 4.197, 4.206, 4.213, 4.208, 4.206, 4.209, 4.216, 4.208, 4.221, 4.26, 4.261, 4.264, 4.267, 4.271, 4.312, 4.379, 4.419, 4.505, 4.52, 4.515, 4.514, 4.52, 4.516, 4.511, 4.496, 4.478, 4.476, 4.473, 4.467, 4.458, 4.452, 4.448, 4.443, 4.43, 4.412, 4.387, 4.38, 4.372, 4.363, 4.358, 4.351, 4.339, 4.333, 4.338, 4.353, 4.351, 4.341, 4.352, 4.383, 4.409, 4.414, 4.415, 4.416, 4.414, 4.409, 4.398, 4.4, 4.404, 4.409, 4.426, 4.448, 4.47, 4.499, 4.537, 4.553, 4.613, 4.66, 4.691, 4.713, 4.723, 4.736, 4.74, 4.734, 4.724, 4.791, 4.855, 4.89, 4.884, 4.881, 4.88, 4.837, 4.75, 4.676, 4.608, 4.535, 4.48, 4.441, 4.417, 4.389, 4.361, 4.344, 4.326, 4.307, 4.275, 4.254, 4.212, 4.175, 4.174, 4.185, 4.2, 4.257, 4.279, 4.305, 4.33, 4.334, 4.324, 4.325, 4.332, 4.363, 4.42, 4.454, 4.481, 4.498], "simples": [4.165, 4.12, 4.06, 4.001, 4.026, 4.013, 4.009, 4.004, 4.077, 4.152, 4.137, 4.126, 4.102, 4.106, 4.114, 4.172, 4.26, 4.303, 4.266, 4.19, 4.067, 4.028, 4.039, 4.019, 3.995, 3.995, 4.17, 4.13, 4.054, 3.995, 3.945, 3.926, 3.932, 3.971, 3.961, 3.948, 3.952, 3.957, 3.939, 3.922, 3.923, 3.9, 3.879, 3.874, 3.858, 3.85, 3.839, 3.841, 3.822, 3.802, 3.752, 3.729, 3.746, 3.716, 3.692, 3.671, 3.685, 3.798, 3.825, 3.825, 3.814, 3.827, 3.818, 3.822, 3.842, 3.896, 3.967, 4.022, 4.064, 4.061, 4.059, 4.069, 4.047, 4.054, 4.043, 4.037, 4.053, 4.059, 4.069, 4.156, 4.277, 4.31, 4.306, 4.304, 4.279, 4.277, 4.266, 4.264, 4.265, 4.256, 4.238, 4.24, 4.227, 4.226, 4.243, 4.231, 4.238, 4.236, 4.234, 4.236, 4.244, 4.277, 4.271, 4.297, 4.298, 4.292, 4.332, 4.414, 4.447, 4.537, 4.554, 4.549, 4.542, 4.552, 4.541, 4.544, 4.53, 4.515, 4.518, 4.515, 4.502, 4.499, 4.492, 4.487, 4.48, 4.476, 4.449, 4.424, 4.416, 4.406, 4.403, 4.398, 4.371, 4.36, 4.345, 4.36, 4.373, 4.378, 4.354, 4.385, 4.417, 4.441, 4.449, 4.454, 4.453, 4.455, 4.437, 4.429, 4.442, 4.433, 4.441, 4.461, 4.476, 4.507, 4.522, 4.569, 4.592, 4.648, 4.7, 4.736, 4.752, 4.762, 4.772, 4.772, 4.766, 4.757, 4.836, 4.894, 4.93, 4.915, 4.907, 4.904, 4.859, 4.788, 4.704, 4.644, 4.58, 4.525, 4.494, 4.472, 4.45, 4.415, 4.393, 4.364, 4.35, 4.33, 4.303, 4.264, 4.237, 4.235, 4.244, 4.246, 4.307, 4.325, 4.343, 4.366, 4.366, 4.355, 4.363, 4.375, 4.39, 4.45, 4.472, 4.505, 4.531]}, "die": {"constante": [6.505, 6.457, 6.417, 6.378, 6.377, 6.33, 6.112, 6.05, 6.029, 6.001, 5.971, 5.94, 5.874, 5.858, 5.843, 5.808, 5.781, 5.724, 5.588, 5.494, 5.248, 5.182, 5.148, 5.122, 5.084, 5.066, 5.051, 5.034, 5.021, 5.014, 5.025, 5.09, 5.467, 6.036, 6.109, 6.14, 6.174, 6.197, 6.193, 6.188, 6.174, 6.153, 6.229, 6.236, 6.222, 6.199, 6.175, 6.15, 6.128, 6.065, 5.994, 5.966, 5.987, 5.994, 5.964, 5.942, 5.934, 6.01, 6.001, 5.994, 5.978, 5.972, 5.959, 5.953, 5.949, 5.953, 5.961, 5.973, 5.989, 5.988, 5.985, 5.977, 5.968, 5.957, 5.953, 5.954, 5.969, 5.974, 5.989, 6.024, 6.051, 6.051, 6.05, 6.051, 6.05, 6.048, 6.046, 6.041, 6.041, 6.039, 6.037, 6.035, 6.035, 6.049, 6.05, 6.048, 6.052, 6.067, 6.078, 6.085, 6.109, 6.125, 6.131, 6.143, 6.146, 6.15, 6.16, 6.175, 6.187, 6.431, 6.466, 6.463, 6.457, 6.452, 6.45, 6.444, 6.433, 6.418, 6.371, 6.337, 6.311, 6.281, 6.252, 6.196, 6.162, 6.133, 6.113, 6.094, 6.085, 6.101, 6.097, 6.088, 6.079, 6.078, 6.083, 6.097, 6.105, 6.106, 6.102, 6.097, 6.095, 6.095, 6.099, 6.097, 6.099, 6.1, 6.098, 6.098, 6.097, 6.099, 6.102, 6.108, 6.11, 6.11, 6.111, 6.117, 6.12, 6.151, 6.162, 6.162, 6.158, 6.154, 6.154, 6.147, 6.144, 6.183, 6.841, 7.322, 7.543, 7.56, 7.57, 7.494, 7.385, 7.282, 7.246, 7.209, 7.168, 7.14, 7.118, 7.101, 7.081, 7.047, 7.011, 6.961, 6.931, 6.923, 6.915, 6.897, 6.874, 6.85, 6.84, 6.836, 6.905, 7.037, 7.235, 7.282, 7.299, 7.297, 7.282, 7.27, 7.273, 7.261, 7.239, 7.229, 7.189], "simples": [6.506, 6.447, 6.41, 6.377, 6.376, 6.333, 6.122, 6.055, 6.034, 6.005, 5.973, 5.94, 5.873, 5.866, 5.839, 5.806, 5.781, 5.721, 5.591, 5.492, 5.247, 5.171, 5.138, 5.12, 5.078, 5.055, 5.044, 5.024, 5.014, 5.002, 5.019, 5.081, 5.485, 6.034, 6.106, 6.137, 6.17, 6.191, 6.187, 6.18, 6.171, 6.151, 6.224, 6.231, 6.221, 6.193, 6.177, 6.152, 6.127, 6.06, 5.993, 5.963, 5.986, 5.992, 5.962, 5.942, 5.936, 6.003, 5.996, 5.991, 5.98, 5.97, 5.957, 5.953, 5.955, 5.954, 5.965, 5.975, 5.986, 5.983, 5.99, 5.984, 5.966, 5.963, 5.954, 5.961, 5.97, 5.969, 5.977, 6.016, 6.043, 6.046, 6.042, 6.04, 6.032, 6.037, 6.037, 6.033, 6.033, 6.028, 6.016, 6.022, 6.024, 6.034, 6.039, 6.039, 6.037, 6.055, 6.057, 6.075, 6.102, 6.116, 6.114, 6.134, 6.135, 6.139, 6.154, 6.176, 6.187, 6.434, 6.466, 6.468, 6.456, 6.446, 6.442, 6.44, 6.421, 6.408, 6.359, 6.324, 6.292, 6.267, 6.237, 6.185, 6.145, 6.115, 6.099, 6.073, 6.069, 6.08, 6.083, 6.075, 6.082, 6.086, 6.082, 6.095, 6.104, 6.111, 6.104, 6.105, 6.099, 6.091, 6.097, 6.089, 6.089, 6.075, 6.082, 6.076, 6.087, 6.084, 6.086, 6.088, 6.088, 6.097, 6.088, 6.086, 6.103, 6.129, 6.142, 6.147, 6.134, 6.141, 6.133, 6.126, 6.118, 6.16, 6.828, 7.301, 7.525, 7.539, 7.537, 7.472, 7.365, 7.262, 7.217, 7.178, 7.136, 7.115, 7.081, 7.064, 7.057, 7.016, 6.987, 6.937, 6.899, 6.911, 6.891, 6.872, 6.854, 6.824, 6.814, 6.819, 6.887, 7.004, 7.187, 7.24, 7.258, 7.257, 7.248, 7.238, 7.24, 7.23, 7.201, 7.201, 7.152]}}, "stl": {"labels": ["02/01/23", "09/01/23", "16/01/23", "23/01/23", "30/01/23", "06/02/23", "13/02/23", "20/02/23", "27/02/23", "06/03/23", "13/03/23", "20/03/23", "27/03/23", "03/04/23", "10/04/23", "17/04/23", "24/04/23", "01/05/23", "08/05/23", "15/05/23", "22/05/23", "29/05/23", "05/06/23", "12/06/23", "19/06/23", "26/06/23", "03/07/23", "10/07/23", "17/07/23", "24/07/23", "31/07/23", "07/08/23", "14/08/23", "21/08/23", "28/08/23", "04/09/23", "11/09/23", "18/09/23", "25/09/23", "02/10/23", "09/10/23", "16/10/23", "23/10/23", "30/10/23", "06/11/23", "13/11/23", "20/11/23", "27/11/23", "04/12/23", "11/12/23", "18/12/23", "25/12/23", "01/01/24", "08/01/24", "15/01/24", "22/01/24", "29/01/24", "05/02/24", "12/02/24", "19/02/24", "26/02/24", "04/03/24", "11/03/24", "18/03/24", "25/03/24", "01/04/24", "08/04/24", "15/04/24", "22/04/24", "29/04/24", "06/05/24", "13/05/24", "20/05/24", "27/05/24", "03/06/24", "10/06/24", "17/06/24", "24/06/24", "01/07/24", "08/07/24", "15/07/24", "22/07/24", "29/07/24", "05/08/24", "12/08/24", "19/08/24", "26/08/24", "02/09/24", "09/09/24", "16/09/24", "23/09/24", "30/09/24", "07/10/24", "14/10/24", "21/10/24", "28/10/24", "04/11/24", "11/11/24", "18/11/24", "25/11/24", "02/12/24", "09/12/24", "16/12/24", "23/12/24", "30/12/24", "06/01/25", "13/01/25", "20/01/25", "27/01/25", "03/02/25", "10/02/25", "17/02/25", "24/02/25", "03/03/25", "10/03/25", "17/03/25", "24/03/25", "31/03/25", "07/04/25", "14/04/25", "21/04/25", "28/04/25", "05/05/25", "12/05/25", "19/05/25", "26/05/25", "02/06/25", "09/06/25", "16/06/25", "23/06/25", "30/06/25", "07/07/25", "14/07/25", "21/07/25", "28/07/25", "04/08/25", "11/08/25", "18/08/25", "25/08/25", "01/09/25", "08/09/25", "15/09/25", "22/09/25", "29/09/25", "06/10/25", "13/10/25", "20/10/25", "27/10/25", "03/11/25", "10/11/25", "17/11/25", "24/11/25", "01/12/25", "08/12/25", "15/12/25", "22/12/25", "29/12/25", "05/01/26", "12/01/26", "19/01/26", "26/01/26", "02/02/26", "09/02/26", "16/02/26", "23/02/26", "02/03/26", "09/03/26", "16/03/26", "23/03/26", "30/03/26", "06/04/26", "13/04/26", "20/04/26", "27/04/26", "04/05/26", "11/05/26", "18/05/26", "25/05/26", "01/06/26", "08/06/26", "15/06/26", "22/06/26", "29/06/26", "06/07/26", "13/07/26", "20/07/26", "27/07/26", "03/08/26", "10/08/26", "17/08/26", "24/08/26", "31/08/26", "07/09/26", "14/09/26", "21/09/26", "28/09/26", "05/10/26", "12/10/26", "19/10/26", "26/10/26", "02/11/26", "09/11/26", "16/11/26", "23/11/26", "30/11/26"], "obs": [5.131, 5.059, 5.004, 4.989, 5.115, 5.088, 5.068, 5.081, 5.227, 5.546, 5.516, 5.485, 5.453, 5.477, 5.481, 5.484, 5.492, 5.504, 5.48, 5.439, 5.246, 5.219, 5.403, 5.391, 5.35, 5.357, 5.647, 5.614, 5.573, 5.53, 5.51, 5.511, 5.626, 5.853, 5.837, 5.829, 5.812, 5.803, 5.782, 5.78, 5.759, 5.735, 5.699, 5.666, 5.649, 5.654, 5.644, 5.63, 5.62, 5.605, 5.592, 5.574, 5.571, 5.575, 5.567, 5.553, 5.557, 5.732, 5.735, 5.729, 5.716, 5.716, 5.71, 5.718, 5.716, 5.735, 5.758, 5.786, 5.816, 5.822, 5.828, 5.828, 5.82, 5.819, 5.818, 5.819, 5.829, 5.832, 5.841, 5.942, 6.088, 6.095, 6.103, 6.107, 6.103, 6.093, 6.086, 6.082, 6.08, 6.077, 6.072, 6.064, 6.071, 6.078, 6.086, 6.081, 6.077, 6.08, 6.082, 6.077, 6.091, 6.118, 6.122, 6.119, 6.121, 6.119, 6.13, 6.162, 6.178, 6.31, 6.334, 6.327, 6.322, 6.321, 6.315, 6.315, 6.302, 6.287, 6.286, 6.278, 6.266, 6.257, 6.25, 6.245, 6.24, 6.229, 6.218, 6.187, 6.183, 6.186, 6.178, 6.174, 6.171, 6.163, 6.156, 6.156, 6.16, 6.156, 6.142, 6.141, 6.144, 6.16, 6.165, 6.173, 6.181, 6.185, 6.181, 6.162, 6.159, 6.157, 6.158, 6.157, 6.163, 6.168, 6.177, 6.193, 6.2, 6.273, 6.3, 6.305, 6.303, 6.289, 6.286, 6.282, 6.277, 6.283, 6.457, 6.646, 6.783, 6.78, 6.782, 6.769, 6.73, 6.685, 6.682, 6.671, 6.653, 6.642, 6.635, 6.643, 6.652, 6.652, 6.639, 6.617, 6.606, 6.586, 6.592, 6.577, 6.558, 6.54, 6.534, 6.523, 6.539, 6.552, 6.562, 6.557, 6.556, 6.54, 6.508, 6.488, 6.488, 6.497, 6.48, 6.481, 6.475], "tendencia": [5.34, 5.347, 5.353, 5.359, 5.365, 5.372, 5.378, 5.384, 5.391, 5.397, 5.403, 5.41, 5.416, 5.422, 5.429, 5.435, 5.441, 5.448, 5.454, 5.46, 5.467, 5.473, 5.48, 5.486, 5.493, 5.499, 5.505, 5.512, 5.518, 5.525, 5.531, 5.538, 5.544, 5.551, 5.557, 5.564, 5.57, 5.577, 5.583, 5.59, 5.596, 5.603, 5.61, 5.616, 5.623, 5.629, 5.636, 5.642, 5.649, 5.656, 5.662, 5.669, 5.676, 5.682, 5.689, 5.696, 5.702, 5.709, 5.716, 5.722, 5.729, 5.736, 5.742, 5.749, 5.756, 5.763, 5.769, 5.776, 5.783, 5.79, 5.796, 5.803, 5.81, 5.816, 5.823, 5.83, 5.836, 5.842, 5.848, 5.855, 5.861, 5.867, 5.873, 5.879, 5.885, 5.892, 5.898, 5.904, 5.911, 5.918, 5.924, 5.931, 5.937, 5.944, 5.951, 5.957, 5.963, 5.97, 5.976, 5.982, 5.989, 5.995, 6.001, 6.008, 6.014, 6.02, 6.027, 6.033, 6.039, 6.046, 6.052, 6.059, 6.065, 6.071, 6.078, 6.084, 6.091, 6.097, 6.103, 6.11, 6.116, 6.123, 6.129, 6.136, 6.142, 6.149, 6.155, 6.162, 6.168, 6.175, 6.182, 6.188, 6.195, 6.202, 6.209, 6.216, 6.223, 6.229, 6.236, 6.243, 6.25, 6.257, 6.264, 6.271, 6.278, 6.285, 6.292, 6.299, 6.306, 6.313, 6.32, 6.327, 6.334, 6.341, 6.349, 6.356, 6.363, 6.37, 6.377, 6.384, 6.391, 6.398, 6.406, 6.413, 6.42, 6.427, 6.435, 6.442, 6.449, 6.456, 6.464, 6.471, 6.478, 6.485, 6.493, 6.5, 6.507, 6.515, 6.522, 6.529, 6.537, 6.544, 6.552, 6.559, 6.566, 6.574, 6.581, 6.589, 6.596, 6.604, 6.611, 6.618, 6.626, 6.633, 6.641, 6.648, 6.656, 6.663, 6.671, 6.679, 6.686, 6.694, 6.701, 6.709, 6.716], "sazonal_pct": [-3.922, -5.383, -6.52, -6.908, -4.668, -5.276, -5.758, -5.634, -3.029, 2.764, 2.081, 1.398, 0.678, 1.017, 0.971, 0.908, 0.924, 1.016, 0.463, -0.412, -4.036, -4.655, -1.32, -1.753, -2.596, -2.58, 2.566, 1.841, 0.991, 0.086, -0.391, -0.479, 1.467, 5.493, 5.102, 4.828, 4.338, 4.052, 3.555, 3.394, 2.899, 2.342, 1.585, 0.877, 0.465, 0.434, 0.145, -0.237, -0.533, -0.9, -1.25, -1.679, -3.466, -4.11, -4.778, -5.056, -3.586, -4.104, -4.479, -4.451, -2.761, 1.07, 1.505, 1.986, 2.106, 2.335, 2.274, 2.129, 1.904, 1.649, 1.24, 0.627, -1.988, -2.502, -0.213, -0.643, -1.177, -1.2, 2.154, 1.513, 0.861, 0.119, -0.206, -0.379, 0.782, 3.332, 3.022, 2.737, 2.421, 2.264, 1.949, 1.779, 1.412, 0.927, 0.225, -0.382, -0.689, -0.704, -1.017, -1.354, -1.598, -1.82, -1.972, -2.117, -3.006, -2.818, -3.002, -3.166, -2.49, -2.916, -3.181, -3.253, -2.492, -0.594, 0.932, 2.579, 3.586, 3.67, 3.595, 3.365, 2.895, 2.318, 2.044, 1.654, 0.104, -0.3, 0.831, 0.504, 0.271, 0.207, 1.744, 1.196, 0.732, 0.153, -0.021, -0.278, 0.101, 1.185, 0.941, 0.657, 0.54, 0.507, 0.368, 0.189, -0.053, -0.469, -1.118, -1.625, -1.83, -1.83, -2.165, -2.421, -2.633, -2.732, -2.689, -2.554, -2.545, -1.51, -1.194, -1.238, -1.383, -1.713, -1.866, -2.039, -2.223, -2.232, 0.362, 3.174, 5.123, 5.023, 4.932, 4.615, 3.894, 3.028, 2.88, 2.69, 2.241, 1.951, 1.821, 1.693, 1.748, 1.641, 1.336, 0.887, 0.602, 0.187, 0.164, -0.178, -0.575, -0.942, -1.139, -1.423, -1.307, -1.221, -1.19, -1.377, -1.498, -1.846, -2.443, -2.854, -2.959, -2.944, -3.301, -3.449, -3.633], "resid_pct": [-0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.0, -0.0, -0.0, 0.0, 0.014, 0.001, 0.001, 0.001, 0.001, 0.016, 0.011, 0.027, 0.002, 0.002, -0.075, 0.014, 0.006, 0.006, 0.003, 0.017, 0.004, 0.004, 0.004, 0.004, 0.004, -0.041, -0.067, -0.056, 0.005, 0.005, 0.005, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0.023, 0.016, 0.007, 0.007, 0.007, 1.685, 2.323, 2.776, 2.68, 1.073, 4.709, 5.041, 4.782, 2.597, -1.403, -2.046, -2.478, -2.741, -2.743, -2.415, -1.924, -1.302, -1.072, -0.685, -0.205, 2.203, 2.614, 0.127, 0.468, 1.073, 1.032, -2.23, -0.017, 2.993, 3.762, 4.133, 4.263, 2.895, 0.087, 0.168, 0.262, 0.434, 0.425, 0.532, 0.465, 0.822, 1.313, 2.05, 2.465, 2.619, 2.573, 2.817, 2.968, 3.358, 3.943, 4.056, 4.057, 4.941, 4.578, 4.866, 5.482, 4.903, 7.511, 8.091, 7.944, 6.899, 4.731, 2.95, 1.187, -0.108, -0.535, -0.58, -0.602, -0.439, -0.116, -0.069, 0.132, 1.481, 1.609, 0.191, -0.084, -0.026, -0.024, -1.768, -1.413, -1.117, -0.785, -0.835, -0.678, -1.106, -2.333, -2.435, -2.278, -2.227, -2.046, -1.945, -1.757, -1.502, -1.129, -0.653, -0.558, -0.52, -0.661, -0.417, -0.271, -0.073, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.006, -0.005, -0.005, 0.048, -0.005, -0.005, -0.005, -0.005, 0.051, 0.033, -0.06, -0.004, -0.004, -0.083, 0.04, 0.009, 0.009, -0.004, 0.0, -0.003, -0.003, -0.003, -0.003, -0.003, -0.014, -0.021, -0.019, -0.002, -0.002, -0.002, -0.002, -0.001, -0.001, -0.001, -0.001, -0.001, -0.001, -0.0, 0.059, 0.038], "forca_sazonal": 0.45975, "forca_tendencia": 0.92492, "sazonal_mes": [-3.62213, -3.44851, 1.95617, 2.51491, 0.17764, 0.01755, 0.74634, 0.943, 1.3938, 0.08077, -1.61703, -2.00188], "choques": [{"data": "27/02/23", "var_pct": 2.88156, "z": 12.75689}, {"data": "06/03/23", "var_pct": 6.09831, "z": 26.35106}, {"data": "22/05/23", "var_pct": -3.55052, "z": -15.74888}, {"data": "05/06/23", "var_pct": 3.53809, "z": 15.56562}, {"data": "03/07/23", "var_pct": 5.40212, "z": 23.44422}, {"data": "21/08/23", "var_pct": 4.04214, "z": 17.70997}, {"data": "05/02/24", "var_pct": 3.16184, "z": 13.95816}, {"data": "16/03/26", "var_pct": 2.91733, "z": 12.91038}], "mad_pct": 0.22648}, "rigidez": {"n_obs": 705153, "pct_sem_mudanca": 72.83781, "pct_altas_entre_mudancas": 45.05704, "alta_media_pct": 3.91526, "queda_media_pct": -2.29788, "alta_mediana_pct": 3.12989, "queda_mediana_pct": -1.69779, "welch_t": 126.20614, "welch_p": 0.0, "hist": {"bins": [-10.0, -9.5, -9.0, -8.5, -8.0, -7.5, -7.0, -6.5, -6.0, -5.5, -5.0, -4.5, -4.0, -3.5, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5], "n": [1412, 334, 336, 376, 723, 729, 746, 1042, 1400, 2277, 2623, 2652, 4552, 7105, 5013, 6713, 28652, 12625, 15314, 10611, 2977, 5660, 5063, 19865, 4364, 3508, 8041, 5304, 3686, 3427, 4454, 2645, 2487, 2137, 1977, 1671, 1698, 882, 940, 5514]}, "por_bandeira": [{"bandeira": "BRANCA", "pct_sem_mudanca": 71.17038, "mudanca_abs_media_pct": 2.95795, "n": 242903}, {"bandeira": "IPIRANGA", "pct_sem_mudanca": 74.86856, "mudanca_abs_media_pct": 3.17575, "n": 139415}, {"bandeira": "VIBRA", "pct_sem_mudanca": 73.352, "mudanca_abs_media_pct": 2.91108, "n": 144979}, {"bandeira": "RAIZEN", "pct_sem_mudanca": 74.36642, "mudanca_abs_media_pct": 3.08538, "n": 103380}, {"bandeira": "VIBRA ENERGIA", "pct_sem_mudanca": 65.18663, "mudanca_abs_media_pct": 3.47237, "n": 11306}, {"bandeira": "ALE", "pct_sem_mudanca": 70.71233, "mudanca_abs_media_pct": 3.0671, "n": 21900}, {"bandeira": "SABBÁ", "pct_sem_mudanca": 74.78533, "mudanca_abs_media_pct": 2.87967, "n": 7337}]}, "convergencia": {"labels": ["02/01/23", "09/01/23", "16/01/23", "23/01/23", "30/01/23", "06/02/23", "13/02/23", "20/02/23", "27/02/23", "06/03/23", "13/03/23", "20/03/23", "27/03/23", "03/04/23", "10/04/23", "17/04/23", "24/04/23", "01/05/23", "08/05/23", "15/05/23", "22/05/23", "29/05/23", "05/06/23", "12/06/23", "19/06/23", "26/06/23", "03/07/23", "10/07/23", "17/07/23", "24/07/23", "31/07/23", "07/08/23", "14/08/23", "21/08/23", "28/08/23", "04/09/23", "11/09/23", "18/09/23", "25/09/23", "02/10/23", "09/10/23", "16/10/23", "23/10/23", "30/10/23", "06/11/23", "13/11/23", "20/11/23", "27/11/23", "04/12/23", "11/12/23", "18/12/23", "25/12/23", "01/01/24", "08/01/24", "15/01/24", "22/01/24", "29/01/24", "05/02/24", "12/02/24", "19/02/24", "26/02/24", "04/03/24", "11/03/24", "18/03/24", "25/03/24", "01/04/24", "08/04/24", "15/04/24", "22/04/24", "29/04/24", "06/05/24", "13/05/24", "20/05/24", "27/05/24", "03/06/24", "10/06/24", "17/06/24", "24/06/24", "01/07/24", "08/07/24", "15/07/24", "22/07/24", "29/07/24", "05/08/24", "12/08/24", "19/08/24", "26/08/24", "02/09/24", "09/09/24", "16/09/24", "23/09/24", "30/09/24", "07/10/24", "14/10/24", "21/10/24", "28/10/24", "04/11/24", "11/11/24", "18/11/24", "25/11/24", "02/12/24", "09/12/24", "16/12/24", "23/12/24", "30/12/24", "06/01/25", "13/01/25", "20/01/25", "27/01/25", "03/02/25", "10/02/25", "17/02/25", "24/02/25", "03/03/25", "10/03/25", "17/03/25", "24/03/25", "31/03/25", "07/04/25", "14/04/25", "21/04/25", "28/04/25", "05/05/25", "12/05/25", "19/05/25", "26/05/25", "02/06/25", "09/06/25", "16/06/25", "23/06/25", "30/06/25", "07/07/25", "14/07/25", "21/07/25", "28/07/25", "04/08/25", "11/08/25", "18/08/25", "25/08/25", "01/09/25", "08/09/25", "15/09/25", "22/09/25", "29/09/25", "06/10/25", "13/10/25", "20/10/25", "27/10/25", "03/11/25", "10/11/25", "17/11/25", "24/11/25", "01/12/25", "08/12/25", "15/12/25", "22/12/25", "29/12/25", "05/01/26", "12/01/26", "19/01/26", "26/01/26", "02/02/26", "09/02/26", "16/02/26", "23/02/26", "02/03/26", "09/03/26", "16/03/26", "23/03/26", "30/03/26", "06/04/26", "13/04/26", "20/04/26", "27/04/26", "04/05/26", "11/05/26", "18/05/26", "25/05/26", "01/06/26", "08/06/26", "15/06/26", "22/06/26", "29/06/26", "06/07/26", "13/07/26", "20/07/26", "27/07/26", "03/08/26", "10/08/26", "17/08/26", "24/08/26", "31/08/26", "07/09/26", "14/09/26", "21/09/26", "28/09/26", "05/10/26", "12/10/26", "19/10/26", "26/10/26", "02/11/26", "09/11/26", "16/11/26", "23/11/26", "30/11/26"], "cv_pct": [4.181, 4.381, 4.205, 4.554, 4.47, 4.746, 4.817, 4.711, 4.024, 5.287, 5.315, 4.844, 4.773, 4.918, 5.241, 5.454, 5.456, 5.576, 5.883, 6.186, 6.347, 6.006, 4.526, 4.538, 4.929, 4.897, 4.657, 4.606, 5.12, 5.354, 5.463, 5.751, 5.686, 4.91, 5.23, 5.336, 5.315, 5.412, 5.246, 5.615, 5.458, 5.192, 5.538, 5.783, 6.062, 6.095, 6.148, 6.166, 6.297, 6.349, 6.505, 6.191, 6.194, 6.344, 5.69, 5.663, 5.522, 5.563, 5.042, 5.248, 5.299, 5.248, 5.514, 6.004, 5.837, 5.478, 5.069, 4.872, 4.834, 3.888, 4.881, 4.932, 4.942, 4.963, 5.051, 5.001, 4.857, 5.088, 5.002, 4.719, 4.905, 5.197, 5.132, 5.115, 5.25, 5.221, 5.229, 5.279, 5.231, 5.186, 3.975, 5.342, 5.371, 6.054, 6.21, 6.246, 6.375, 5.248, 5.135, 6.644, 6.506, 6.345, 6.183, 6.235, 6.135, 4.929, 6.011, 5.531, 5.502, 5.162, 5.922, 6.063, 6.076, 5.998, 6.031, 6.064, 4.787, 6.322, 6.194, 6.124, 4.647, 6.114, 6.197, 4.741, 6.254, 6.383, 6.508, 6.483, 6.343, 6.525, 6.299, 6.379, 6.443, 6.408, 5.185, 6.495, 6.214, 6.377, 5.049, 6.154, 6.727, 6.567, 6.085, 6.284, 6.119, 5.566, 6.05, 5.84, 6.001, 4.528, 5.6, 5.691, 5.393, 5.67, 4.649, 4.568, 5.681, 4.975, 5.277, 5.159, 4.896, 5.546, 4.485, 5.269, 4.478, 4.596, 5.116, 5.074, 5.655, 5.922, 5.878, 5.501, 5.268, 5.482, 5.432, 5.282, 5.066, 4.66, 4.796, 4.582, 4.866, 4.617, 4.508, 4.971, 4.808, 5.647, 4.91, 4.816, 5.074, 4.906, 5.319, 5.203, 5.272, 4.935, 4.932, 4.687, 5.072, 5.122, 5.379, 5.398, 5.414, 5.246, 5.218, 5.286, 4.325], "cv_inclinacao_pp_ano": 0.02306, "cv_p": 0.78004, "beta": -0.23412, "beta_p": 0.21988, "beta_r2": 0.05957, "pontos": [["AC", 5.347, 7.43538, 32.9713], ["AL", 5.22982, 6.70392, 24.83167], ["AM", 5.34791, 7.12187, 28.64632], ["AP", 4.65875, 6.40316, 31.8044], ["BA", 5.47166, 6.7342, 20.76171], ["CE", 5.59637, 6.87082, 20.51652], ["DF", 4.9032, 6.51338, 28.39701], ["ES", 5.16522, 6.48763, 22.79496], ["GO", 4.96843, 6.4749, 26.48288], ["MA", 4.92371, 6.51932, 28.07075], ["MG", 4.99836, 6.32667, 23.56639], ["MS", 4.95626, 6.56586, 28.12319], ["MT", 5.02109, 6.75804, 29.70856], ["PA", 5.10265, 6.66755, 26.74927], ["PB", 4.8337, 6.32212, 26.84427], ["PE", 4.98415, 6.73907, 30.166], ["PI", 5.14669, 6.54949, 24.10334], ["PR", 5.11947, 6.53082, 24.34832], ["RJ", 5.12676, 6.64126, 25.88274], ["RN", 5.33729, 6.49084, 19.56745], ["RO", 5.27442, 7.39448, 33.7865], ["RR", 5.48515, 7.56962, 32.20988], ["RS", 4.96471, 6.21438, 22.45099], ["SC", 5.17459, 6.34334, 20.3645], ["SE", 5.03856, 6.90035, 31.44523], ["SP", 4.95125, 6.38262, 25.39384], ["TO", 5.23466, 6.84388, 26.80542]], "janela": ["02/01/23", "20/02/23", "12/10/26", "30/11/26"]}, "difusao": {"lags": [-4, -3, -2, -1, 0, 1, 2, 3, 4], "ufs": ["SP", "MG", "RJ", "MS", "PR", "PB", "MA", "SC", "PA", "RS", "ES", "TO", "RO", "MT", "PI", "PE", "AC", "AL", "AP", "CE", "GO", "BA", "RR", "RN", "AM", "SE", "DF"], "mat": [[0.06352, -0.11718, -0.09446, 0.2981, 0.95864, 0.23936, -0.17218, -0.14199, 0.09561], [0.06755, -0.11736, -0.18651, 0.1636, 0.93927, 0.29369, -0.14948, -0.15782, 0.08822], [0.10155, -0.10848, -0.02879, 0.34729, 0.92523, 0.13082, -0.16959, -0.13806, -0.0142], [0.0761, -0.12339, -0.17487, 0.23332, 0.92472, 0.14501, -0.18013, -0.13341, 0.10497], [0.05611, -0.14555, -0.10272, 0.29469, 0.92156, 0.19138, -0.17091, -0.09303, 0.0995], [0.04925, -0.10176, -0.06312, 0.31864, 0.9018, 0.14835, -0.08652, -0.01229, 0.1218], [0.14541, -0.12341, -0.11236, 0.22288, 0.88546, 0.32252, -0.06688, -0.1247, 0.03323], [0.05292, -0.12474, -0.12191, 0.18353, 0.8839, 0.10209, -0.2036, -0.12744, 0.11477], [0.12257, -0.04815, -0.05986, 0.22915, 0.88242, 0.28269, -0.0849, -0.13183, 0.00707], [0.08144, -0.15348, -0.18099, 0.12121, 0.87028, 0.2371, -0.08326, -0.17355, 0.12211], [0.07345, -0.19432, -0.19833, 0.16515, 0.86828, 0.23942, -0.17795, -0.15895, 0.1129], [0.09021, -0.09502, -0.05481, 0.25022, 0.85454, 0.16121, -0.06604, -0.11878, 0.02747], [0.0356, -0.08777, -0.06664, 0.22323, 0.83917, 0.20622, -0.06938, -0.10029, 0.06541], [0.02661, -0.12226, -0.09454, 0.17329, 0.82648, 0.10018, -0.15816, -0.10564, 0.0798], [0.10353, -0.12705, -0.01271, 0.30925, 0.82154, 0.34271, -0.10111, -0.07873, -0.01067], [0.01495, -0.12979, -0.17829, 0.18595, 0.78541, 0.18043, -0.07373, -0.09313, 0.21893], [0.09319, -0.10308, -0.0559, 0.25881, 0.78523, 0.06201, -0.22952, -0.08057, 0.03354], [0.1379, -0.09604, -0.06472, 0.18567, 0.73454, 0.07117, -0.10422, -0.08872, 0.05383], [0.20057, -0.08884, -0.20389, 0.15088, 0.69879, 0.23078, -0.0798, -0.05982, 0.15563], [0.10496, -0.02194, -0.03703, 0.2221, 0.67594, 0.17477, -0.06212, -0.01816, -0.02985], [0.13595, -0.16207, -0.17024, 0.12418, 0.63786, 0.19334, -0.16254, -0.05686, 0.05951], [0.16554, -0.05733, -0.10876, 0.1016, 0.62955, 0.36552, 0.12386, -0.14044, -0.07087], [0.02588, -0.03886, 0.10123, 0.29372, 0.59087, 0.05808, -0.03743, -0.03912, -0.01723], [-0.02685, -0.17425, -0.12737, 0.12419, 0.5804, 0.13775, -0.02903, -0.00208, 0.08506], [-0.0219, -0.09192, 0.02648, 0.19429, 0.53579, 0.03065, -0.05721, -0.07077, 0.08728], [0.02027, -0.00111, -0.00313, 0.10581, 0.53284, 0.08401, 0.07056, 0.02266, 0.14536], [0.04898, -0.03755, -0.09644, 0.06228, 0.44661, 0.1811, -0.02614, -0.07126, -0.03048]], "lideres": [{"uf": "SP", "lag_melhor": 0, "corr_melhor": 0.95864, "corr_0": 0.95864}, {"uf": "MG", "lag_melhor": 0, "corr_melhor": 0.93927, "corr_0": 0.93927}, {"uf": "RJ", "lag_melhor": 0, "corr_melhor": 0.92523, "corr_0": 0.92523}, {"uf": "MS", "lag_melhor": 0, "corr_melhor": 0.92472, "corr_0": 0.92472}, {"uf": "PR", "lag_melhor": 0, "corr_melhor": 0.92156, "corr_0": 0.92156}, {"uf": "PB", "lag_melhor": 0, "corr_melhor": 0.9018, "corr_0": 0.9018}, {"uf": "MA", "lag_melhor": 0, "corr_melhor": 0.88546, "corr_0": 0.88546}, {"uf": "SC", "lag_melhor": 0, "corr_melhor": 0.8839, "corr_0": 0.8839}, {"uf": "PA", "lag_melhor": 0, "corr_melhor": 0.88242, "corr_0": 0.88242}, {"uf": "RS", "lag_melhor": 0, "corr_melhor": 0.87028, "corr_0": 0.87028}, {"uf": "ES", "lag_melhor": 0, "corr_melhor": 0.86828, "corr_0": 0.86828}, {"uf": "TO", "lag_melhor": 0, "corr_melhor": 0.85454, "corr_0": 0.85454}, {"uf": "RO", "lag_melhor": 0, "corr_melhor": 0.83917, "corr_0": 0.83917}, {"uf": "MT", "lag_melhor": 0, "corr_melhor": 0.82648, "corr_0": 0.82648}, {"uf": "PI", "lag_melhor": 0, "corr_melhor": 0.82154, "corr_0": 0.82154}, {"uf": "PE", "lag_melhor": 0, "corr_melhor": 0.78541, "corr_0": 0.78541}, {"uf": "AC", "lag_melhor": 0, "corr_melhor": 0.78523, "corr_0": 0.78523}, {"uf": "AL", "lag_melhor": 0, "corr_melhor": 0.73454, "corr_0": 0.73454}, {"uf": "AP", "lag_melhor": 0, "corr_melhor": 0.69879, "corr_0": 0.69879}, {"uf": "CE", "lag_melhor": 0, "corr_melhor": 0.67594, "corr_0": 0.67594}, {"uf": "GO", "lag_melhor": 0, "corr_melhor": 0.63786, "corr_0": 0.63786}, {"uf": "BA", "lag_melhor": 0, "corr_melhor": 0.62955, "corr_0": 0.62955}, {"uf": "RR", "lag_melhor": 0, "corr_melhor": 0.59087, "corr_0": 0.59087}, {"uf": "RN", "lag_melhor": 0, "corr_melhor": 0.5804, "corr_0": 0.5804}, {"uf": "AM", "lag_melhor": 0, "corr_melhor": 0.53579, "corr_0": 0.53579}, {"uf": "SE", "lag_melhor": 0, "corr_melhor": 0.53284, "corr_0": 0.53284}, {"uf": "DF", "lag_melhor": 0, "corr_melhor": 0.44661, "corr_0": 0.44661}]}, "etanol": {"tabela": [{"uf": "MT", "razao_media": 0.6298, "pct_abaixo_70": 92.19512, "phi": 0.97335, "meia_vida_sem": 25.66012, "p_coint": 0.30643, "semanas": 205}, {"uf": "SP", "razao_media": 0.65947, "pct_abaixo_70": 83.41463, "phi": 0.97132, "meia_vida_sem": 23.82062, "p_coint": 0.28292, "semanas": 205}, {"uf": "MS", "razao_media": 0.6634, "pct_abaixo_70": 86.34146, "phi": 0.95924, "meia_vida_sem": 16.65733, "p_coint": 0.05828, "semanas": 205}, {"uf": "GO", "razao_media": 0.68394, "pct_abaixo_70": 62.92683, "phi": 0.96917, "meia_vida_sem": 22.13209, "p_coint": 0.23296, "semanas": 205}, {"uf": "PR", "razao_media": 0.68748, "pct_abaixo_70": 74.63415, "phi": 0.95598, "meia_vida_sem": 15.39588, "p_coint": 0.22408, "semanas": 205}, {"uf": "MG", "razao_media": 0.693, "pct_abaixo_70": 60.0, "phi": 0.97105, "meia_vida_sem": 23.5924, "p_coint": 0.20784, "semanas": 205}, {"uf": "DF", "razao_media": 0.69805, "pct_abaixo_70": 55.17241, "phi": 0.95134, "meia_vida_sem": 13.89413, "p_coint": 0.02425, "semanas": 203}, {"uf": "AC", "razao_media": 0.71361, "pct_abaixo_70": 41.24294, "phi": 0.91483, "meia_vida_sem": 7.78642, "p_coint": 0.08725, "semanas": 177}, {"uf": "AM", "razao_media": 0.71435, "pct_abaixo_70": 40.4878, "phi": 0.93355, "meia_vida_sem": 10.08056, "p_coint": 0.00251, "semanas": 205}, {"uf": "BA", "razao_media": 0.73655, "pct_abaixo_70": 11.70732, "phi": 0.97743, "meia_vida_sem": 30.36046, "p_coint": 0.48221, "semanas": 205}, {"uf": "ES", "razao_media": 0.7368, "pct_abaixo_70": 5.36585, "phi": 0.94914, "meia_vida_sem": 13.28017, "p_coint": 0.1163, "semanas": 205}, {"uf": "TO", "razao_media": 0.73984, "pct_abaixo_70": 4.87805, "phi": 0.96028, "meia_vida_sem": 17.10172, "p_coint": 0.18159, "semanas": 205}, {"uf": "PB", "razao_media": 0.74004, "pct_abaixo_70": 8.29268, "phi": 0.94334, "meia_vida_sem": 11.88304, "p_coint": 0.09273, "semanas": 205}, {"uf": "RJ", "razao_media": 0.75072, "pct_abaixo_70": 0.0, "phi": 0.957, "meia_vida_sem": 15.76991, "p_coint": 0.00202, "semanas": 205}, {"uf": "SC", "razao_media": 0.75328, "pct_abaixo_70": 3.41463, "phi": 0.96745, "meia_vida_sem": 20.94679, "p_coint": 0.0138, "semanas": 205}, {"uf": "PE", "razao_media": 0.75494, "pct_abaixo_70": 0.0, "phi": 0.95279, "meia_vida_sem": 14.33286, "p_coint": 0.09531, "semanas": 205}, {"uf": "SE", "razao_media": 0.75657, "pct_abaixo_70": 5.88235, "phi": 0.93025, "meia_vida_sem": 9.58696, "p_coint": 0.02646, "semanas": 204}, {"uf": "PI", "razao_media": 0.76405, "pct_abaixo_70": 0.0, "phi": 0.96039, "meia_vida_sem": 17.14964, "p_coint": 0.45691, "semanas": 205}, {"uf": "AL", "razao_media": 0.76673, "pct_abaixo_70": 0.97561, "phi": 0.95745, "meia_vida_sem": 15.94298, "p_coint": 0.36374, "semanas": 205}, {"uf": "RO", "razao_media": 0.7692, "pct_abaixo_70": 2.43902, "phi": 0.95092, "meia_vida_sem": 13.77246, "p_coint": 0.48229, "semanas": 205}, {"uf": "PA", "razao_media": 0.76995, "pct_abaixo_70": 0.0, "phi": 0.95378, "meia_vida_sem": 14.64873, "p_coint": 0.0618, "semanas": 205}, {"uf": "RR", "razao_media": 0.77098, "pct_abaixo_70": 0.98039, "phi": 0.9598, "meia_vida_sem": 16.89142, "p_coint": 0.84023, "semanas": 204}, {"uf": "RN", "razao_media": 0.78637, "pct_abaixo_70": 2.43902, "phi": 0.92587, "meia_vida_sem": 8.99914, "p_coint": 0.04233, "semanas": 205}, {"uf": "CE", "razao_media": 0.79036, "pct_abaixo_70": 0.0, "phi": 0.95566, "meia_vida_sem": 15.28379, "p_coint": 0.44576, "semanas": 205}, {"uf": "RS", "razao_media": 0.80356, "pct_abaixo_70": 0.0, "phi": 0.9629, "meia_vida_sem": 18.33611, "p_coint": 0.04376, "semanas": 205}, {"uf": "MA", "razao_media": 0.80725, "pct_abaixo_70": 0.0, "phi": 0.94092, "meia_vida_sem": 11.38145, "p_coint": 0.12126, "semanas": 205}, {"uf": "AP", "razao_media": 0.9194, "pct_abaixo_70": 0.0, "phi": 0.92611, "meia_vida_sem": 9.02997, "p_coint": 0.03283, "semanas": 159}], "heat": {"ufs": ["MT", "SP", "MS", "GO", "PR", "MG", "DF", "AC", "AM", "BA", "ES", "TO", "PB", "RJ", "SC", "PE", "SE", "PI", "AL", "RO", "PA", "RR", "RN", "CE", "RS", "MA", "AP"], "trim": ["2023Q1", "2023Q2", "2023Q3", "2023Q4", "2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2", "2026Q3", "2026Q4"], "mat": [[0.68432, 0.67051, 0.60356, 0.56113, 0.54081, 0.60408, 0.62341, 0.63211, 0.65876, 0.64977, 0.65757, 0.69101, 0.70444, 0.61966, 0.56281, 0.60605], [0.74324, 0.71695, 0.63942, 0.6183, 0.60567, 0.64832, 0.66043, 0.65868, 0.6767, 0.6669, 0.66459, 0.68768, 0.71037, 0.6274, 0.5866, 0.63168], [0.76885, 0.74754, 0.66949, 0.63987, 0.61431, 0.65149, 0.66001, 0.65471, 0.66602, 0.65776, 0.6456, 0.65345, 0.68686, 0.64936, 0.60954, 0.62923], [0.74921, 0.72805, 0.64899, 0.63414, 0.64008, 0.66024, 0.67072, 0.6726, 0.69944, 0.70499, 0.69133, 0.73212, 0.75853, 0.67053, 0.62679, 0.64396], [0.77282, 0.74798, 0.68896, 0.65588, 0.64798, 0.66428, 0.68259, 0.69395, 0.69812, 0.69073, 0.68843, 0.69661, 0.71345, 0.66528, 0.62746, 0.6558], [0.7574, 0.73415, 0.66764, 0.64142, 0.63468, 0.67958, 0.68904, 0.6876, 0.70653, 0.6997, 0.69797, 0.72047, 0.74978, 0.69173, 0.64712, 0.67932], [0.77665, 0.72311, 0.67392, 0.65223, 0.62706, 0.66981, 0.68269, 0.6777, 0.71089, 0.72373, 0.71614, 0.7291, 0.77417, 0.69186, 0.64854, 0.67987], [0.79042, 0.76867, 0.72241, 0.69784, 0.68708, 0.702, 0.68707, 0.69388, 0.70533, 0.70897, 0.70846, 0.72164, 0.72549, 0.73138, 0.68579, 0.683], [0.71589, 0.72554, 0.70846, 0.69357, 0.67803, 0.66034, 0.68999, 0.70323, 0.72163, 0.75169, 0.76373, 0.77183, 0.7548, 0.71085, 0.68056, 0.69554], [0.79939, 0.78482, 0.74676, 0.7162, 0.71192, 0.72388, 0.7251, 0.71644, 0.74091, 0.75404, 0.74803, 0.75383, 0.76516, 0.71992, 0.67958, 0.68327], [0.83023, 0.81351, 0.74784, 0.71564, 0.70941, 0.70492, 0.70789, 0.70129, 0.71422, 0.73174, 0.72907, 0.72081, 0.75897, 0.74925, 0.71536, 0.7428], [0.81966, 0.80084, 0.75887, 0.73101, 0.69582, 0.70994, 0.71013, 0.71375, 0.72406, 0.73057, 0.73232, 0.73875, 0.78643, 0.75009, 0.71121, 0.72021], [0.77853, 0.77404, 0.76117, 0.71677, 0.69869, 0.73389, 0.75488, 0.70328, 0.73075, 0.75209, 0.75836, 0.72732, 0.74274, 0.74163, 0.73308, 0.72871], [0.84565, 0.80644, 0.74789, 0.71996, 0.70606, 0.72442, 0.73317, 0.73384, 0.75273, 0.7485, 0.74424, 0.75625, 0.78947, 0.74543, 0.71948, 0.73429], [0.87047, 0.84341, 0.78232, 0.75883, 0.72846, 0.72492, 0.72624, 0.72347, 0.73765, 0.742, 0.73827, 0.75048, 0.76317, 0.73098, 0.69952, 0.72607], [0.80182, 0.79576, 0.77223, 0.7361, 0.71583, 0.75298, 0.76665, 0.72011, 0.75187, 0.76675, 0.77051, 0.73024, 0.76689, 0.76459, 0.73578, 0.71886], [0.79394, 0.815, 0.77674, 0.7686, 0.71107, 0.75683, 0.76167, 0.72573, 0.73073, 0.7455, 0.74536, 0.74458, 0.74117, 0.76929, 0.76544, 0.75296], [0.80872, 0.80465, 0.77043, 0.75239, 0.74486, 0.72841, 0.74801, 0.76329, 0.77592, 0.79052, 0.78318, 0.77294, 0.77814, 0.74526, 0.71396, 0.73713], [0.78183, 0.78501, 0.78864, 0.74342, 0.7067, 0.74773, 0.77239, 0.74851, 0.76237, 0.78762, 0.81256, 0.79177, 0.78776, 0.76013, 0.74194, 0.74103], [0.87132, 0.83287, 0.80775, 0.7902, 0.77422, 0.75565, 0.74082, 0.73197, 0.73568, 0.73806, 0.75095, 0.78946, 0.78014, 0.76426, 0.72467, 0.70013], [0.89166, 0.85566, 0.81558, 0.77491, 0.7409, 0.73432, 0.74312, 0.74736, 0.75344, 0.75758, 0.75534, 0.75924, 0.7714, 0.75864, 0.72808, 0.7181], [0.85934, 0.85026, 0.84654, 0.82728, 0.80176, 0.78003, 0.74636, 0.74052, 0.7366, 0.74127, 0.74195, 0.7559, 0.75168, 0.71053, 0.71363, 0.71071], [0.79534, 0.79967, 0.80556, 0.78671, 0.72097, 0.7779, 0.80149, 0.72575, 0.75376, 0.789, 0.82424, 0.78492, 0.82088, 0.83272, 0.78536, 0.77217], [0.8129, 0.81331, 0.78681, 0.78513, 0.75693, 0.7862, 0.8087, 0.799, 0.79662, 0.81688, 0.81207, 0.78962, 0.79743, 0.77449, 0.74736, 0.74777], [0.94469, 0.90919, 0.83745, 0.82154, 0.78707, 0.78073, 0.77125, 0.77913, 0.7792, 0.78566, 0.78629, 0.78379, 0.8001, 0.77763, 0.7406, 0.76245], [0.8898, 0.8651, 0.81509, 0.79992, 0.787, 0.78387, 0.77872, 0.78478, 0.79116, 0.80807, 0.81195, 0.82047, 0.8248, 0.80142, 0.76753, 0.7802], [1.06403, 1.05199, 0.98459, 0.97438, 0.91549, 0.87112, 0.83751, 0.87087, 0.89791, 0.89008, 0.89794, 0.92554, 0.96692, 0.90087, 0.8939, 0.87388]]}}, "bandeiras": {"trim": ["2023Q1", "2023Q2", "2023Q3", "2023Q4", "2024Q1", "2024Q2", "2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1", "2026Q2", "2026Q3", "2026Q4"], "series": {"Bandeira branca": [32.22, 32.52, 32.89, 32.63, 32.76, 33.09, 35.94, 33.58, 31.15, 31.04, 30.65, 30.31, 30.43, 32.87, 33.9, 33.88], "Ipiranga": [23.65, 23.06, 22.33, 21.96, 21.8, 21.12, 19.95, 21.07, 22.71, 22.96, 23.14, 23.02, 22.91, 21.48, 21.04, 20.59], "Vibra": [14.26, 14.2, 15.49, 16.72, 17.44, 18.72, 18.96, 19.74, 22.21, 21.96, 21.97, 21.67, 20.24, 19.84, 19.88, 19.92], "Raízen": [13.86, 14.38, 14.7, 14.98, 14.86, 14.5, 14.31, 15.29, 14.77, 14.41, 14.57, 15.15, 16.19, 15.6, 14.98, 15.03], "Ale": [2.65, 2.66, 2.58, 2.8, 2.91, 2.89, 2.88, 2.85, 3.09, 3.08, 2.96, 2.89, 3.11, 2.85, 2.85, 2.84], "Vibra Energia": [6.78, 6.65, 5.38, 4.51, 3.8, 2.92, 1.71, 1.54, 0.53, 1.01, 1.04, 1.51, 1.41, 1.52, 1.51, 1.63], "Outras": [6.57, 6.54, 6.62, 6.39, 6.44, 6.75, 6.25, 5.94, 5.54, 5.53, 5.68, 5.44, 5.72, 5.84, 5.83, 6.13]}, "postos_trim": [7684, 7824, 8093, 7888, 8010, 8398, 7189, 7412, 7046, 6743, 6460, 7133, 6858, 7238, 6483, 6382]}, "previsao": {"modelo": "ARIMA(2, 1, 2)", "hist_labels": ["08/12/25", "15/12/25", "22/12/25", "29/12/25", "05/01/26", "12/01/26", "19/01/26", "26/01/26", "02/02/26", "09/02/26", "16/02/26", "23/02/26", "02/03/26", "09/03/26", "16/03/26", "23/03/26", "30/03/26", "06/04/26", "13/04/26", "20/04/26", "27/04/26", "04/05/26", "11/05/26", "18/05/26", "25/05/26", "01/06/26", "08/06/26", "15/06/26", "22/06/26", "29/06/26", "06/07/26", "13/07/26", "20/07/26", "27/07/26", "03/08/26", "10/08/26", "17/08/26", "24/08/26", "31/08/26", "07/09/26", "14/09/26", "21/09/26", "28/09/26", "05/10/26", "12/10/26", "19/10/26", "26/10/26", "02/11/26", "09/11/26", "16/11/26", "23/11/26", "30/11/26"], "hist": [6.168, 6.177, 6.193, 6.2, 6.273, 6.3, 6.305, 6.303, 6.289, 6.286, 6.282, 6.277, 6.283, 6.457, 6.646, 6.783, 6.78, 6.782, 6.769, 6.73, 6.685, 6.682, 6.671, 6.653, 6.642, 6.635, 6.643, 6.652, 6.652, 6.639, 6.617, 6.606, 6.586, 6.592, 6.577, 6.558, 6.54, 6.534, 6.523, 6.539, 6.552, 6.562, 6.557, 6.556, 6.54, 6.508, 6.488, 6.488, 6.497, 6.48, 6.481, 6.475], "fc_labels": ["07/12/26", "14/12/26", "21/12/26", "28/12/26", "04/01/27", "11/01/27", "18/01/27", "25/01/27"], "fc": [6.476, 6.471, 6.473, 6.475, 6.473, 6.473, 6.474, 6.473], "lo80": [6.405, 6.351, 6.319, 6.299, 6.275, 6.255, 6.238, 6.222], "hi80": [6.547, 6.594, 6.632, 6.655, 6.677, 6.699, 6.718, 6.735], "lo95": [6.368, 6.289, 6.238, 6.208, 6.173, 6.142, 6.117, 6.092], "hi95": [6.586, 6.66, 6.718, 6.753, 6.787, 6.822, 6.851, 6.878], "backtest": {"horizontes": [1, 2, 3, 4], "mae_pct": {"modelo": [0.15546, 0.29772, 0.41131, 0.49547], "ingenuo": [0.1842, 0.31706, 0.42122, 0.51518], "deriva": [0.25269, 0.49325, 0.71651, 0.93046]}, "origens": 26, "dm_p_h1": 0.07232}}, "erros": {}, "meta": {"gerado_em": "13/12/2026 15:09", "semanas": 205, "postos": 15109, "linhas": 2336724}}};
+const {LAB,P,IDX,KPI,UF,BAND,PAR,HHI,CL,CAROS,NCAROS,NBARATOS,VOL,FC,META}=DADOS;
+const COL={gas:'#FFB547',eth:'#34D3A0',die:'#7C9CFF',anp:'#FFB547',ipg:'#FF7A6B',ipc:'#8B98B2'};
+
+/* ---------- utilitários ---------- */
+const fmt=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=(v,d=2)=>'R$ '+fmt(v,d);
+const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),d);
+const I={
+ fuel:'<path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/>',
+ trend:'<path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/>',
+ pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+ pct:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ up:'<path d="m18 15-6-6-6 6"/>'
+};
+const ico=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const $=id=>document.getElementById(id);
+const topOf=arr=>{const c={};arr.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]};
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+
+function lineChart(el,o){
+  const W=Math.max(300,el.clientWidth),H=o.height||300,m={l:46,r:18,t:12,b:28};
+  const vis=o.series.filter(s=>s.on!==false);
+  const vals=vis.flatMap(s=>s.values);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+  const step=niceStep((hi-lo)/4),ticks=[];
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)ticks.push(+v.toFixed(6));
+  const n=o.labels.length,x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const every=o.every?o.every(W):1;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.aria}">`;
+  ticks.forEach(t=>{s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(y(t)+4).toFixed(1)}" text-anchor="end">${o.yFmt(t)}</text>`});
+  o.labels.forEach((l,i)=>{if(i%every===0)s+=`<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  vis.forEach(se=>{
+    const d=se.values.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.3}" stroke-linejoin="round" stroke-linecap="round"${se.dash?` stroke-dasharray="${se.dash}"`:''}/>`;
+    const li=se.values.length-1;s+=`<circle cx="${x(li).toFixed(1)}" cy="${y(se.values[li]).toFixed(1)}" r="4" fill="${se.color}" stroke="#0E1422" stroke-width="2"/>`;
+  });
+  s+=`<line class="cx" y1="${m.t}" y2="${H-m.b}" x1="0" x2="0" style="display:none"/>`;
+  vis.forEach(se=>s+=`<circle class="hd" r="5" fill="${se.color}" stroke="#0E1422" stroke-width="2" style="display:none"/>`);
+  s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" class="hit"/></svg><div class="tip" hidden></div>`;
+  el.innerHTML=s;
+  const svg=el.querySelector('svg'),hit=el.querySelector('.hit'),cx=el.querySelector('.cx'),hd=[...el.querySelectorAll('.hd')],tip=el.querySelector('.tip');
+  function move(e){
+    const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(W/r.width);
+    const i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(n-1))));
+    cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.style.display='';
+    vis.forEach((se,k)=>{hd[k].setAttribute('cx',x(i));hd[k].setAttribute('cy',y(se.values[i]));hd[k].style.display=''});
+    tip.innerHTML=`<b>${o.labels[i]}</b>`+vis.map(se=>`<div style="--c:${se.color}"><span>${se.name}</span><em>${o.tipFmt(se.values[i])}</em></div>`).join('');
+    tip.hidden=false;
+    const tw=tip.offsetWidth,left=x(i)>W*.6?x(i)-tw-14:x(i)+14;tip.style.left=Math.max(0,left)+'px';
+  }
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{cx.style.display='none';hd.forEach(h=>h.style.display='none');tip.hidden=true});
+}
+function dotPlot(el,rows,o){
+  const vals=rows.map(r=>r.v);let lo=Math.min(...vals,o.ref),hi=Math.max(...vals,o.ref);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const pos=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+  el.style.setProperty('--kw',(o.kw||38)+'px');
+  const mp=Math.min(80,Math.max(20,+pos(o.ref)));
+  el.innerHTML=`<div class="dp-axis"><span class="l">mais barato</span><span class="m" style="left:${mp}%">média ${brl(o.ref)}</span><span class="r">mais caro</span></div>`+
+   rows.map(r=>`<div class="dp-row"><span class="dp-k">${r.k}</span><span class="dp-track"><i class="dp-ref" style="left:${pos(o.ref)}%"></i><b class="dp-dot ${r.v>o.ref?'up':'dn'}" style="left:${pos(r.v)}%"></b></span><span class="dp-v">${fmt(r.v)}</span></div>`).join('');
+}
+function bars(el,rows,o){
+  el.innerHTML=rows.map(r=>`<div class="b-row"><div class="b-k"><span>${r.k}</span>${r.sub?`<small>${r.sub}</small>`:''}</div><div class="b-track"><i style="width:${(r.v/o.max*100).toFixed(1)}%;background:${r.c||o.color}"></i></div><div class="b-v">${o.fmt(r.v)}</div></div>`).join('');
+}
+function chips(el,items,onchange){
+  el.innerHTML=items.map((it,i)=>`<button class="chip" style="--c:${it.color}" aria-pressed="${it.on!==false}" data-i="${i}"><i></i>${it.name}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const it=items[+b.dataset.i];const act=items.filter(x=>x.on!==false).length;if(it.on!==false&&act===1)return;it.on=it.on===false;b.setAttribute('aria-pressed',it.on!==false);onchange()}));
+}
+
+/* ---------- cabeçalho e rodapé ---------- */
+const PERIODO=`${META.inicio} a ${META.fim}`;
+$('meta').innerHTML=`<span><b>${fmt(META.coletas/1e6,2)} mi</b> de coletas</span><span><b>${META.postos.toLocaleString('pt-BR')}</b> postos</span><span><b>${META.municipios}</b> municípios</span><span>${PERIODO}</span>`;
+$('foot').textContent=`Dados de revenda de combustíveis da ANP, processados no modelo do projeto. Painel gerado em ${META.gerado_em}; dados da ANP até ${META.ultima_coleta}. Médias por estado e bandeira cobrem todo o período.${DADOS.AV&&DADOS.AV.meta?` Análises avançadas geradas em ${DADOS.AV.meta.gerado_em}.`:''}`;
+$('infl-sub').textContent=`Índice com ${META.inicio} = 100`;
+$('geo-sub').textContent=`Média de todo o período, ${PERIODO}`;
+
+/* ---------- Visão geral ---------- */
+const FUELS=[{k:'gas',name:'Gasolina',color:COL.gas},{k:'eth',name:'Etanol',color:COL.eth},{k:'die',name:'Diesel',color:COL.die}];
+const priceSeries=FUELS.map(f=>({name:f.name,color:f.color,values:P[f.k],on:true}));
+const inflSeries=[{name:'Gasolina (ANP)',color:COL.anp,values:IDX.anp},{name:'IPCA gasolina',color:COL.ipg,values:IDX.ipg},{name:'IPCA geral',color:COL.ipc,values:IDX.ipc,dash:'5 4'}];
+const everyMonths=W=>W<520?12:6;
+function renderOverview(){
+  const gap=KPI.anp-KPI.ipc;
+  $('kpis').innerHTML=[
+   {ic:'fuel',t:'#FFB547',lb:`Gasolina comum, média de ${META.fim}`,val:`<small>R$</small>${fmt(KPI.preco)}`,ft:`<span class="pill ${KPI.varMes<0?'good':'bad'}">${ico(KPI.varMes<0?'down':'up').replace('<svg','<svg width="12" height="12"')}${sgn(KPI.varMes,2)}%</span> frente ao mês anterior`},
+   {ic:'trend',t:'#FFB547',lb:'Alta acumulada da gasolina',val:`${sgn(KPI.anp,1)}%`,ft:`preço médio mensal, gasolina comum, ${PERIODO}`},
+   {ic:'pulse',t:'#FF7A6B',lb:'IPCA da gasolina',val:`${sgn(KPI.ipg,1)}%`,ft:'no mesmo período'},
+   {ic:'pct',t:'#8B98B2',lb:'IPCA geral',val:`${sgn(KPI.ipc,1)}%`,ft:`gasolina ${sgn(gap,1)} p.p. em relação ao IPCA geral`}
+  ].map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('');
+  lineChart($('ch-price'),{labels:LAB,series:priceSeries,yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:everyMonths,aria:'Preço médio mensal de gasolina, etanol e diesel'});
+  lineChart($('ch-infl'),{labels:LAB,series:inflSeries,yFmt:v=>fmt(v,0),tipFmt:v=>fmt(v,1),every:everyMonths,aria:'Índice de combustíveis contra IPCA'});
+}
+function renderJumps(){
+  const out=[];
+  FUELS.forEach(f=>{for(let i=1;i<LAB.length;i++){out.push({f,l:LAB[i],p:(P[f.k][i]/P[f.k][i-1]-1)*100})}});
+  out.sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));
+  $('jumps').innerHTML='<span>Maiores variações de um mês para o outro:</span>'+out.slice(0,5).map(j=>`<span class="jump" style="--c:${j.f.color}"><i></i>${j.f.name} ${j.l} <b style="color:${j.p>0?'var(--bad)':'var(--good)'}">${sgn(j.p,1)}%</b></span>`).join('');
+}
+function initOverview(){
+  chips($('chips-price'),priceSeries,()=>lineChart($('ch-price'),{labels:LAB,series:priceSeries,yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:everyMonths,aria:'Preço médio mensal'}));
+  chips($('chips-infl'),inflSeries,()=>lineChart($('ch-infl'),{labels:LAB,series:inflSeries,yFmt:v=>fmt(v,0),tipFmt:v=>fmt(v,1),every:everyMonths,aria:'Índice de combustíveis contra IPCA'}));
+  renderJumps();
+  const a=IDX.anp.at(-1),c=IDX.ipc.at(-1),g=IDX.ipg.at(-1);
+  $('infl-insight').textContent=`Em ${META.fim} o índice de preço da gasolina (ANP) está em ${fmt(a,1)}, contra ${fmt(c,1)} do IPCA geral. O IPCA da gasolina está em ${fmt(g,1)}, ${sgn(g-a,1)} ponto em relação ao índice de preço médio coletado.`;
+}
+
+/* ---------- Geografia ---------- */
+let fuelIdx=0;
+function renderGeo(){
+  const f=FUELS[fuelIdx];
+  const rows=Object.entries(UF).map(([k,v])=>({k,v:v[fuelIdx]})).sort((a,b)=>b.v-a.v);
+  const ref=rows.reduce((s,r)=>s+r.v,0)/rows.length;
+  dotPlot($('uf-plot'),rows,{ref,kw:34});
+  $('uf-sub').textContent=`${f.name}, R$ por litro. Linha tracejada: média simples dos ${rows.length} estados.`;
+  const hi=rows[0],lo=rows.at(-1);
+  $('uf-insight').textContent=`${hi.k} tem o maior preço médio (${brl(hi.v)}) e ${lo.k} o menor (${brl(lo.v)}). A diferença é de ${brl(hi.v-lo.v)} por litro, ${fmt((hi.v/lo.v-1)*100,0)}% a mais.`;
+  const br=Object.entries(BAND).map(([k,v])=>({k,v:v[fuelIdx]})).sort((a,b)=>b.v-a.v);
+  const bref=br.reduce((s,r)=>s+r.v,0)/br.length;
+  dotPlot($('band-plot'),br,{ref:bref,kw:112});
+  $('band-note').textContent=`${br.at(-1).k} é a mais barata em ${f.name.toLowerCase()} (${brl(br.at(-1).v)}) e ${br[0].k} a mais cara (${brl(br[0].v)}). Vibra e Vibra Energia aparecem separadas na base.`;
+}
+function renderPar(){
+  const all=Object.entries(PAR).sort((a,b)=>b[1][2]-a[1][2]);
+  const rows=all.filter(([,v])=>v[2]>0).map(([k,v])=>({k,sub:`razão ${fmt(v[1],3)} · ${v[0]} semanas`,v:v[2]*100,c:v[1]<=.7?'#34D3A0':'#3A4663'}));
+  bars($('par'),rows,{max:100,fmt:v=>fmt(v,0)+'%',color:'#3A4663'});
+  const ok=all.filter(([,v])=>v[1]<=.7).map(([k])=>k);
+  const zero=all.filter(([,v])=>v[2]===0).map(([k])=>k);
+  $('par-insight').textContent=`Em ${ok.length?ok.join(', '):'nenhum estado'} a razão média etanol/gasolina fica em 0,70 ou menos (barras verdes). ${zero.length?`Em ${zero.join(', ')} o etanol não compensou em nenhuma semana.`:''}`;
+}
+function initGeo(){
+  const seg=$('fuelseg');
+  seg.innerHTML=FUELS.map((f,i)=>`<button style="--c:${f.color}" aria-pressed="${i===fuelIdx}" data-i="${i}">${f.name}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{fuelIdx=+b.dataset.i;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderGeo()}));
+  renderPar();
+}
+
+/* ---------- Concorrência ---------- */
+function renderComp(){
+  const tot=HHI.reduce((s,h)=>s+h[1],0);
+  $('hhi-sub').textContent=`Faixas do índice HHI nos ${tot} municípios analisados`;
+  $('hhi-bar').innerHTML=HHI.map(h=>`<div style="flex:${h[1]};background:${h[3]}">${h[1]}</div>`).join('');
+  $('hhi-list').innerHTML=HHI.map(h=>`<div style="--c:${h[3]}"><b>${fmt(h[1]/tot*100,0)}%</b><span>${h[0]}: ${h[1]} municípios, HHI médio ${fmt(h[2],0)}</span></div>`).join('');
+  const mx=k=>Math.max(...CL.map(c=>c[k]));
+  const metrics=[['p','Preço médio',v=>brl(v,2)],['pt','Postos por município',v=>fmt(v,1)],['h','HHI médio',v=>fmt(v,0)],['d','Dispersão de preço (CV)',v=>fmt(v,3)],['v','Volatilidade temporal',v=>fmt(v,3)]];
+  const total=CL.reduce((s,c)=>s+c.n,0);
+  $('clusters').innerHTML=CL.map(c=>`<article class="card cl" style="--c:${c.cor}"><span class="dot"></span><h3>${c.nome}</h3><p class="tag">${c.tag}</p><div class="big">${c.n}<small>municípios</small></div><div class="share"><i style="width:${c.n/total*100}%"></i></div>${metrics.map(([k,l,f])=>`<div class="m"><span>${l}</span><b>${f(c[k])}</b><div class="tr"><i style="width:${c[k]/mx(k)*100}%"></i></div></div>`).join('')}<div class="ex"><b>Exemplos (mais postos):</b> ${c.ex}</div></article>`).join('');
+}
+
+/* ---------- Anomalias e previsão ---------- */
+const mae=a=>a.reduce((s,x,i)=>s+Math.abs(x-FC.real[i]),0)/a.length;
+const fcSeries=[{name:'Real',color:'#E7ECF6',values:FC.real,w:2.6},{name:'Modelo',color:'#FFB547',values:FC.mod},{name:'Semana anterior',color:'#7C9CFF',values:FC.base,dash:'5 4',w:2}];
+function renderFc(){lineChart($('ch-fc'),{labels:FC.l,series:fcSeries,yFmt:v=>fmt(v,2),tipFmt:v=>brl(v,3),every:W=>W<520?2:1,height:280,aria:'Previsão semanal do preço da gasolina'})}
+function renderAnom(){
+  const mm=mae(FC.mod),mb=mae(FC.base),gain=(1-mm/mb)*100;
+  $('an-kpis').innerHTML=[
+   {ic:'alert',t:'#FF6B6B',lb:'Postos persistentemente caros',val:NCAROS[0],ft:`desvio médio de ${sgn(NCAROS[1],3)}`},
+   {ic:'target',t:'#34D3A0',lb:'Postos persistentemente baratos',val:NBARATOS[0],ft:`desvio médio de ${sgn(NBARATOS[1],3)}`},
+   {ic:'pulse',t:'#FFB547',lb:'Erro médio do modelo',val:`<small>R$</small>${fmt(mm,3)}`,ft:`${sgn(-gain,0)}% frente à semana anterior (R$ ${fmt(mb,3)})`}
+  ].map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('');
+  $('tb-caros').innerHTML=`<thead><tr><th>#</th><th>Posto</th><th class="n">Semanas</th><th class="n">Desvio</th></tr></thead><tbody>`+CAROS.map((r,i)=>`<tr><td><span class="rk">${i+1}</span></td><td><span class="nm">${r[0]}</span><small>${r[1]} · ${r[4]}</small></td><td class="n">${r[2]}</td><td class="n"><b>${fmt(r[3],3)}</b></td></tr>`).join('')+'</tbody>';
+  const [tm,tmn]=topOf(CAROS.map(r=>r[4])),[tb,tbn]=topOf(CAROS.map(r=>r[1]));
+  $('caros-insight').textContent=`${tmn} dos ${CAROS.length} ficam em ${tm} e ${tbn} são da bandeira ${tb}.`;
+  const [vm,vmn]=topOf(VOL.map(r=>r[2]));
+  bars($('vol'),VOL.map(r=>({k:r[0],sub:`${r[1]} · ${r[2]}`,v:r[3],c:(vmn>1&&r[2]===vm)?'#FFB547':'#4A5878'})),{max:VOL[0][3],fmt:v=>fmt(v,3),color:'#4A5878'});
+  $('vol-insight').textContent=`${vmn} dos ${VOL.length} postos mais voláteis estão em ${vm}${vmn>1?' (em destaque)':''}.`;
+  renderFc();
+  const curta=FC.l.length<26?' É uma janela curta: a vantagem ainda precisa de mais semanas para ser confirmada.':'';
+  $('fc-insight').textContent=`Nas ${FC.l.length} semanas avaliadas o modelo errou R$ ${fmt(mm,3)} em média, contra R$ ${fmt(mb,3)} da previsão ingênua (${fmt(Math.abs(gain),0)}% ${gain>=0?'menor':'maior'}).${curta}`;
+}
+function initAnom(){chips($('chips-fc'),fcSeries,()=>renderFc())}
+
+/* ================= ANÁLISES AVANÇADAS (analises_avancadas.py) ================= */
+Object.assign(I,{
+ wave:'<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3-4 5-3"/>',
+ layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+ map:'<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>'
+});
+const AV=DADOS.AV||null;
+const has=k=>!!(AV&&AV[k]);
+const pv=(p)=>p<0.001?'p<0,001':'p='+fmt(p,3);
+const dtEvery=n=>W=>Math.max(1,Math.ceil(n/(W<520?4:8)));
+const PAL=['#FFB547','#34D3A0','#7C9CFF','#F472B6','#4CC9F0','#B388FF','#566178'];
+const card=(h,sub,inner,right='')=>`<div class="card"><div class="card-h"><div><h2>${h}</h2>${sub?`<p class="sub">${sub}</p>`:''}</div>${right}</div>${inner}</div>`;
+const meth=t=>`<details class="meth"><summary>Método e limites</summary><p>${t}</p></details>`;
+const kpiHTML=(items,cols)=>`<div class="kpis" style="grid-template-columns:repeat(${cols||items.length},minmax(0,1fr))">`+items.map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('')+'</div>';
+const missing=(root,key)=>{root.innerHTML=card('Análise indisponível','',`<div class="empty">${AV?`A análise <b>${key}</b> não foi gerada${AV.erros&&AV.erros[key]?`: ${AV.erros[key]}`:''}.`:'Rode <b>python scripts/analises_avancadas.py</b> e depois <b>python scripts/gerar_painel_html.py --so-html</b> para gerar estas análises.'}</div>`)};
+const sec=t=>`<div class="sec">${t}</div>`;
+
+function fan(el,o){
+  const W=Math.max(300,el.clientWidth),H=300,m={l:46,r:18,t:12,b:28};
+  const n=o.h.length,k=o.f.length,N=n+k;
+  const all=[...o.h,...o.lo95,...o.hi95];let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo)*.1;lo-=pd;hi+=pd;
+  const x=i=>m.l+(W-m.l-m.r)*i/(N-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const step=niceStep((hi-lo)/4),ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)ticks.push(+v.toFixed(6));
+  const last=o.h[n-1];
+  const band=(L,U,op)=>{const up=[[n-1,last],...U.map((v,i)=>[n+i,v])],dn=[[n-1,last],...L.map((v,i)=>[n+i,v])].reverse();
+    return `<polygon points="${[...up,...dn].map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}" fill="#FFB547" opacity="${op}"/>`};
+  const labs=[...o.hl,...o.fl],ev=Math.max(1,Math.ceil(N/(W<520?4:8)));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Previsão com intervalos">`;
+  ticks.forEach(t=>{s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(y(t)+4).toFixed(1)}" text-anchor="end">${fmt(t,2)}</text>`});
+  labs.forEach((l,i)=>{if(i%ev===0)s+=`<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  s+=`<line class="cx" x1="${x(n-1)}" x2="${x(n-1)}" y1="${m.t}" y2="${H-m.b}"/>`+band(o.lo95,o.hi95,.12)+band(o.lo80,o.hi80,.24);
+  s+=`<path d="${o.h.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="#E7ECF6" stroke-width="2.4" stroke-linejoin="round"/>`;
+  s+=`<path d="M${x(n-1).toFixed(1)} ${y(last).toFixed(1)}${o.f.map((v,i)=>`L${x(n+i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="#FFB547" stroke-width="2.4" stroke-dasharray="5 4"/></svg>`;
+  el.innerHTML=s;
+}
+function heat(el,o){
+  el.innerHTML=`<div class="hm" style="--n:${o.cols.length}"><div></div>${o.cols.map(c=>`<div class="hm-c">${c}</div>`).join('')}`+
+   o.rows.map((r,i)=>`<div class="hm-r">${r}</div>`+o.mat[i].map((v,j)=>`<div class="hm-x" style="background:${v==null?'transparent':o.color(v)}" title="${r} · ${o.cols[j]}: ${v==null?'n/d':o.fmt(v)}">${o.show&&v!=null?o.fmt(v):''}</div>`).join('')).join('')+'</div>'+(o.leg||'');
+}
+const corrColor=v=>`rgba(255,181,71,${(.06+.9*Math.max(0,(v-.1)/.9)).toFixed(2)})`;
+const ratioColor=v=>v<=.7?`rgba(52,211,160,${(.18+.72*Math.min(1,(.7-v)/.15)).toFixed(2)})`:`rgba(124,156,255,${(.14+.6*Math.min(1,(v-.7)/.15)).toFixed(2)})`;
+function histChart(el,h){
+  const W=Math.max(300,el.clientWidth),H=240,m={l:40,r:10,t:10,b:28},n=h.n.length,mx=Math.max(...h.n)||1,bw=(W-m.l-m.r)/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Distribuição das variações semanais de preço">`;
+  [0,.5,1].forEach(f=>{const yy=m.t+(H-m.t-m.b)*(1-f);s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text class="ax" x="${m.l-6}" y="${yy+4}" text-anchor="end">${fmt(mx*f/1000,0)}k</text>`});
+  h.n.forEach((c,i)=>{const b=h.bins[i],hh=(H-m.t-m.b)*c/mx;s+=`<rect x="${(m.l+i*bw+1).toFixed(1)}" y="${(H-m.b-hh).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${b<0?'#34D3A0':'#FF6B6B'}" opacity=".85"><title>${b}% a ${b+.5}%: ${c.toLocaleString('pt-BR')}</title></rect>`});
+  [-10,-5,0,5,10].forEach(v=>{const i=(v+10)/.5;s+=`<text class="ax" x="${(m.l+i*bw).toFixed(1)}" y="${H-8}" text-anchor="middle">${v>0?'+':''}${v}%</text>`});
+  el.innerHTML=s+'</svg>';
+}
+function stackCols(el,trim,series,names){
+  const tot=trim.map((_,i)=>names.reduce((a,k)=>a+series[k][i],0));
+  el.innerHTML=`<div class="stk">`+trim.map((t,i)=>`<div title="${t}">`+names.map((k,j)=>`<i style="height:${(series[k][i]/tot[i]*100).toFixed(2)}%;background:${PAL[j%PAL.length]}" title="${k}: ${fmt(series[k][i],1)}%"></i>`).join('')+'</div>').join('')+`</div><div class="stk-x">${trim.map((t,i)=>`<span>${i%2===0?t.replace(/^20(\d\d)Q(\d)/,'T$2/$1'):''}</span>`).join('')}</div><div class="legend">${names.map((k,j)=>`<span style="--c:${PAL[j%PAL.length]}">${k}</span>`).join('')}</div>`;
+}
+function scatter(el,pts,o){
+  const W=Math.max(300,el.clientWidth),H=300,m={l:48,r:16,t:14,b:36};
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*.08||.1,py=(y1-y0)*.12||.1;x0-=px;x1+=px;y0-=py;y1+=py;
+  const X=v=>m.l+(W-m.l-m.r)*(v-x0)/(x1-x0),Y=v=>m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));
+  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;
+  const b=xs.reduce((a,v,i)=>a+(v-mx)*(ys[i]-my),0)/xs.reduce((a,v)=>a+(v-mx)**2,0),a=my-b*mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.aria}">`;
+  const sx=niceStep((x1-x0)/4),sy=niceStep((y1-y0)/4);
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy)s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${o.yFmt(v)}</text>`;
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx)s+=`<text class="ax" x="${X(v).toFixed(1)}" y="${H-16}" text-anchor="middle">${o.xFmt(v)}</text>`;
+  s+=`<text class="ax" x="${W/2}" y="${H-2}" text-anchor="middle">${o.xl}</text><line x1="${X(x0)}" y1="${Y(a+b*x0)}" x2="${X(x1)}" y2="${Y(a+b*x1)}" stroke="#FFB547" stroke-width="2" stroke-dasharray="5 4"/>`;
+  pts.forEach(p=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" fill="#7C9CFF" stroke="#0E1422" stroke-width="2"/><text class="ax" x="${(X(p[0])+8).toFixed(1)}" y="${(Y(p[1])+4).toFixed(1)}" style="fill:#B8C7FF">${p[2]}</text>`});
+  el.innerHTML=s+'</svg>';
+}
+function divBars(el,rows,o){
+  const mx=Math.max(...rows.map(r=>Math.abs(r.v)))||1;
+  el.innerHTML=rows.map(r=>`<div class="b-row" style="grid-template-columns:44px 1fr 62px"><div class="b-k"><span>${r.k}</span></div><div class="b-track" style="position:relative;height:11px"><i style="position:absolute;top:0;${r.v>=0?`left:50%;width:${(r.v/mx*50).toFixed(1)}%`:`right:50%;width:${(-r.v/mx*50).toFixed(1)}%`};background:${r.v>=0?'#FFB547':'#7C9CFF'}"></i></div><div class="b-v">${sgn(r.v,2)}%</div></div>`).join('');
+}
+
+/* ---- Aba: Séries e previsão ---- */
+function renderSeries(){
+  const root=$('tab-series');
+  if(!has('indice')||!has('stl')||!has('previsao')){missing(root,!has('indice')?'indice':!has('stl')?'stl':'previsao');return}
+  const ix=AV.indice,st=AV.stl,pr=AV.previsao,bt=pr.backtest;
+  const big=st.choques.reduce((a,c)=>Math.abs(c.z)>Math.abs(a.z)?c:a);
+  const g1=(1-bt.mae_pct.modelo[0]/bt.mae_pct.ingenuo[0])*100;
+  const dv=ix.gas.var_total_constante_pct-ix.gas.var_total_simples_pct;
+  let h=kpiHTML([
+   {ic:'trend',t:'#FFB547',lb:'Gasolina comum a posto constante',val:`${sgn(ix.gas.var_total_constante_pct,1)}%`,ft:`média simples: ${sgn(ix.gas.var_total_simples_pct,1)}% (${sgn(dv,1)} p.p.)`},
+   {ic:'wave',t:'#7C9CFF',lb:'Força da sazonalidade',val:`${fmt(st.forca_sazonal*100,0)}%`,ft:`tendência: ${fmt(st.forca_tendencia*100,0)}% (STL, ciclo de 52 semanas)`},
+   {ic:'alert',t:'#FF6B6B',lb:'Maior choque semanal',val:`${sgn(big.var_pct,1)}%`,ft:`semana de ${big.data}, ${fmt(Math.abs(big.z),1)} desvios robustos`},
+   {ic:'target',t:'#34D3A0',lb:'Erro do modelo, 1 semana',val:`${fmt(bt.mae_pct.modelo[0],2)}%`,ft:`${sgn(-g1,0)}% frente ao ingênuo (${pv(bt.dm_p_h1)})`}
+  ]);
+  h+=sec('Preço a posto constante');
+  h+=card('Índice de preço a posto constante contra média simples',`Gasolina, R$ por litro. A amostra de postos muda de semana para semana; o índice encadeado usa só postos presentes nas duas semanas.`,`<div class="chart" id="s-ix"></div><p class="insight" id="s-ix-i"></p>`+meth(`Para cada semana calcula-se a média das variações log de preço dos mesmos postos entre semanas consecutivas (winsorizadas em ±30%), e encadeia-se. O nível é ancorado na média simples das 8 primeiras semanas, então o nível absoluto é aproximado; o que o índice mede com mais segurança é a variação. Lacunas de cobertura (${ix.lacunas} semana(s)) são interpoladas.`));
+  h+=sec('Estrutura da série');
+  h+=`<div class="grid2">`+card('Tendência e série observada','Decomposição STL robusta (log), em R$ por litro',`<div class="chart" id="s-stl"></div>`)+
+   card('Sazonalidade por mês','Efeito sazonal médio sobre o preço, em %',`<div id="s-saz"></div><p class="insight" id="s-saz-i"></p>`)+`</div>`;
+  h+=card('Choques semanais','As 8 maiores variações em relação ao padrão (z robusto por MAD)',`<div class="jumps" style="border:0;margin:0;padding:0" id="s-ch"></div>`+meth(`z = (variação − mediana) / (1,4826·MAD). Os choques de preço de combustível costumam ter causa externa (câmbio, petróleo, tributos); este painel só os localiza, não os atribui.`));
+  h+=sec('Previsão');
+  h+=`<div class="cols2">`+card(`Previsão de 8 semanas`,`${pr.modelo}, bandas de 80% e 95%`,`<div class="chart" id="s-fan"></div><p class="insight" id="s-fan-i"></p>`)+
+   card('Backtest por horizonte','Erro absoluto médio em %, janela móvel',`<div class="chart" id="s-bt"></div><p class="note">${bt.origens} origens; DM(h=1) ${pv(bt.dm_p_h1)}.</p>`)+`</div>`+meth(`Ordem do ARIMA escolhida por AIC (p,q ≤ 2, com e sem deriva) sobre o log do índice a posto constante. O backtest reestima o modelo em ${bt.origens} origens móveis e compara com o ingênuo (último valor) e com a deriva. O teste de Diebold-Mariano é um t-test simples sobre a diferença de erros em h=1; não corrige autocorrelação em horizontes maiores. A série é curta e o preço tem choques exógenos: bandas de intervalo subestimam eventos de política.`);
+  root.innerHTML=h;
+  lineChart($('s-ix'),{labels:ix.labels,series:[{name:'A posto constante',color:'#FFB547',values:ix.gas.constante},{name:'Média simples',color:'#8B98B2',values:ix.gas.simples,dash:'5 4',w:2}],yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:dtEvery(ix.labels.length),aria:'Índice a posto constante'});
+  $('s-ix-i').textContent=`Desde o início da série a gasolina subiu ${fmt(ix.gas.var_total_constante_pct,1)}% a posto constante, contra ${fmt(ix.gas.var_total_simples_pct,1)}% pela média simples. A maior diferença entre as duas séries chega a ${fmt(ix.gas.vies_max_pct,1)}% em alguma semana: é o viés de composição da amostra.`;
+  lineChart($('s-stl'),{labels:st.labels,series:[{name:'Observado',color:'#8B98B2',values:st.obs,w:1.8},{name:'Tendência',color:'#FFB547',values:st.tendencia,w:2.8}],yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:dtEvery(st.labels.length),aria:'Tendência STL'});
+  const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  divBars($('s-saz'),st.sazonal_mes.map((v,i)=>({k:M[i],v:v==null?0:v})),{});
+  const smx=st.sazonal_mes.reduce((a,v,i)=>v>a[1]?[i,v]:a,[0,-1e9]),smn=st.sazonal_mes.reduce((a,v,i)=>v<a[1]?[i,v]:a,[0,1e9]);
+  $('s-saz-i').textContent=`O mês sazonalmente mais caro é ${M[smx[0]]} (${sgn(smx[1],2)}%) e o mais barato é ${M[smn[0]]} (${sgn(smn[1],2)}%). A força sazonal de ${fmt(st.forca_sazonal*100,0)}% indica ${st.forca_sazonal<.3?'padrão sazonal fraco: não use o calendário para prever preço':'padrão sazonal relevante'}.`;
+  $('s-ch').innerHTML=st.choques.map(c=>`<span class="jump" style="--c:${c.var_pct>0?'#FF6B6B':'#34D3A0'}"><i></i>${c.data} <b style="color:${c.var_pct>0?'var(--bad)':'var(--good)'}">${sgn(c.var_pct,1)}%</b></span>`).join('');
+  fan($('s-fan'),{hl:pr.hist_labels,h:pr.hist,fl:pr.fc_labels,f:pr.fc,lo80:pr.lo80,hi80:pr.hi80,lo95:pr.lo95,hi95:pr.hi95});
+  $('s-fan-i').textContent=`Em ${pr.fc_labels.at(-1)} o modelo projeta ${brl(pr.fc.at(-1),2)} (intervalo de 80%: ${brl(pr.lo80.at(-1),2)} a ${brl(pr.hi80.at(-1),2)}).`;
+  lineChart($('s-bt'),{labels:bt.horizontes.map(x=>x+' sem'),series:[{name:'Modelo',color:'#FFB547',values:bt.mae_pct.modelo},{name:'Ingênuo',color:'#7C9CFF',values:bt.mae_pct.ingenuo,dash:'5 4'},{name:'Deriva',color:'#8B98B2',values:bt.mae_pct.deriva,dash:'2 4',w:2}],yFmt:v=>fmt(v,1)+'%',tipFmt:v=>fmt(v,2)+'%',height:240,aria:'Erro por horizonte'});
+}
+
+/* ---- Aba: Dinâmica de preços ---- */
+function renderDin(){
+  const root=$('tab-dinamica');
+  if(!has('rigidez')){missing(root,'rigidez');return}
+  const r=AV.rigidez;
+  let h=kpiHTML([
+   {ic:'pulse',t:'#7C9CFF',lb:'Semanas sem mudar o preço',val:`${fmt(r.pct_sem_mudanca,0)}%`,ft:`de ${fmt(r.n_obs/1e6,2)} mi de pares posto-semana`},
+   {ic:'up',t:'#FF6B6B',lb:'Alta média, quando sobe',val:`${sgn(r.alta_media_pct,2)}%`,ft:`mediana ${sgn(r.alta_mediana_pct,2)}%`},
+   {ic:'down',t:'#34D3A0',lb:'Queda média, quando cai',val:`${sgn(r.queda_media_pct,2)}%`,ft:`mediana ${sgn(r.queda_mediana_pct,2)}%`},
+   {ic:'pct',t:'#FFB547',lb:'Mudanças que são altas',val:`${fmt(r.pct_altas_entre_mudancas,0)}%`,ft:'entre as semanas em que o preço mudou'}
+  ]);
+  h+=sec('Rigidez e assimetria (gasolina, posto a posto)');
+  const ass=Math.abs(r.alta_media_pct)-Math.abs(r.queda_media_pct);
+  h+=`<div class="cols2">`+card('Distribuição das variações semanais','Só semanas em que o preço mudou; barras verdes = queda, vermelhas = alta',`<div class="chart" id="d-hist"></div><p class="insight" id="d-hist-i"></p>`)+
+    card('Rigidez por bandeira','% de semanas sem mudança de preço',`<div id="d-band"></div>`)+`</div>`;
+  h+=meth(`Variação log entre duas semanas consecutivas do mesmo posto, winsorizada em ±30%; |Δ| < 0,05% conta como "sem mudança". O teste de Welch compara o tamanho médio das altas com o das quedas; com milhões de observações o p-valor fica minúsculo mesmo para diferenças pequenas, então olhe o tamanho do efeito, não só o p. Não é um teste de "rockets and feathers" completo: isso exige o custo de aquisição (valor_compra), que a base não traz de forma confiável.`);
+  if(has('bandeiras')){
+    const b=AV.bandeiras;
+    h+=sec('Estrutura de mercado');
+    h+=card('Participação das bandeiras na amostra','% de postos distintos observados por trimestre (gasolina)',`<div id="d-share"></div><p class="insight" id="d-share-i"></p>`+meth(`Share de postos presentes na coleta da ANP, não de volume vendido. Como a amostra da ANP varia, mudanças pequenas de share podem ser efeito de cobertura. Bandeiras fora das 6 maiores entram em "Outras".`));
+  }
+  root.innerHTML=h;
+  histChart($('d-hist'),r.hist);
+  $('d-hist-i').textContent=`${ass>0?'As altas são maiores que as quedas':'As quedas são maiores que as altas'} em ${fmt(Math.abs(ass),2)} p.p. na média (${pv(r.welch_p)}). ${r.pct_altas_entre_mudancas>50?'Entre as mudanças, a maioria é de alta.':'Entre as mudanças, a maioria é de queda.'}`;
+  const pb=r.por_bandeira.slice().sort((a,b)=>b.pct_sem_mudanca-a.pct_sem_mudanca);
+  bars($('d-band'),pb.map(x=>({k:x.bandeira,sub:`mudança média de ${fmt(x.mudanca_abs_media_pct,2)}% quando muda`,v:x.pct_sem_mudanca,c:'#7C9CFF'})),{max:100,fmt:v=>fmt(v,0)+'%',color:'#7C9CFF'});
+  if(has('bandeiras')){
+    const b=AV.bandeiras,nm=Object.keys(b.series);
+    stackCols($('d-share'),b.trim,b.series,nm);
+    const top=nm[0],ch=b.series[top].at(-1)-b.series[top][0];
+    $('d-share-i').textContent=`${top} passou de ${fmt(b.series[top][0],1)}% para ${fmt(b.series[top].at(-1),1)}% dos postos observados (${sgn(ch,1)} p.p.), entre ${b.trim[0]} e ${b.trim.at(-1)}.`;
+  }
+}
+
+/* ---- Aba: Regiões e etanol ---- */
+function renderReg(){
+  const root=$('tab-regioes');
+  if(!has('convergencia')&&!has('difusao')&&!has('etanol')){missing(root,'convergencia');return}
+  const cv=AV.convergencia,df=AV.difusao,et=AV.etanol;
+  const k=[];
+  if(cv){k.push({ic:'trend',t:'#7C9CFF',lb:'Dispersão entre UFs',val:`${sgn(cv.cv_inclinacao_pp_ano,2)}`,ft:`p.p. de CV por ano (${pv(cv.cv_p)})`});
+         k.push({ic:'target',t:'#FFB547',lb:'Convergência beta',val:fmt(cv.beta,3),ft:`${cv.beta<0?'UFs mais caras subiram menos':'sem convergência: mais caras subiram mais'} (${pv(cv.beta_p)}, R² ${fmt(cv.beta_r2,2)})`})}
+  if(df){const l=df.lideres[0];k.push({ic:'pin',t:'#34D3A0',lb:'UF que se move primeiro',val:l.uf,ft:`antecipa o restante do país em ${l.lag_melhor} sem (corr ${fmt(l.corr_melhor,2)})`})}
+  if(et){const c=et.tabela.filter(d=>d.p_coint!=null&&d.p_coint<.05).length;k.push({ic:'fuel',t:'#F472B6',lb:'UFs com etanol cointegrado',val:`${c}/${et.tabela.length}`,ft:'log do etanol e da gasolina, Engle-Granger p<0,05'})}
+  let h=kpiHTML(k);
+  if(cv){
+    h+=sec('Convergência de preços entre estados');
+    h+=`<div class="grid2">`+card('Dispersão entre UFs ao longo do tempo','Coeficiente de variação do preço médio da gasolina entre UFs, em %',`<div class="chart" id="r-cv"></div><p class="insight" id="r-cv-i"></p>`)+
+      card('Convergência beta','Preço inicial da UF contra variação até o fim do período',`<div class="chart" id="r-beta"></div>`)+`</div>`;
+    h+=meth(`σ-convergência: tendência linear do CV entre UFs (erro-padrão HAC, 8 defasagens). β-convergência: regressão do log da variação (média das ${cv.janela[0]}–${cv.janela[1]} contra ${cv.janela[2]}–${cv.janela[3]}) sobre o log do preço inicial, com ${cv.pontos.length} UFs; amostra pequena e sem controle de impostos estaduais (ICMS), principal causa de diferença entre UFs.`);
+  }
+  if(df){
+    h+=sec('Difusão de choques');
+    h+=card('Quem lidera o preço','Correlação entre a variação semanal da UF e a do restante do país, deslocada de −4 a +4 semanas',`<div id="r-dif"></div><p class="insight" id="r-dif-i"></p>`+meth(`Correlação cruzada entre Δlog médio de preço da UF na semana t e o do restante do país (excluindo a própria UF) na semana t+k. Lag positivo = a UF se move antes. Correlação não é causalidade: choques nacionais atingem todas as UFs ao mesmo tempo e deixam lag 0 dominante. Linhas ordenadas da mais adiantada para a mais atrasada.`));
+  }
+  if(et){
+    h+=sec('Etanol contra gasolina');
+    h+=`<div class="cols2">`+card('Razão etanol/gasolina por trimestre','Verde = abaixo de 0,70 (etanol compensa); violeta = acima',`<div id="r-eh"></div>`)+
+      card('Persistência e cointegração','Meia-vida do desvio da razão (semanas) e teste de cointegração',`<div class="scroll"><table class="tbl-sm" id="r-et"></table></div><p class="insight" id="r-et-i"></p>`)+`</div>`;
+    h+=meth(`Meia-vida = ln(0,5)/ln(φ), com φ do AR(1) da razão semanal (só quando 0<φ<1). Cointegração por Engle-Granger entre os logs dos preços médios semanais da UF. Razões medidas sobre médias da UF (não do mesmo posto). O limiar de 70% é a regra prática de rendimento do carro flex; a paridade real depende do veículo.`);
+  }
+  root.innerHTML=h;
+  if(cv){
+    lineChart($('r-cv'),{labels:cv.labels,series:[{name:'CV entre UFs',color:'#7C9CFF',values:cv.cv_pct}],yFmt:v=>fmt(v,1)+'%',tipFmt:v=>fmt(v,2)+'%',every:dtEvery(cv.labels.length),aria:'Dispersão entre UFs'});
+    $('r-cv-i').textContent=`A dispersão ${cv.cv_inclinacao_pp_ano<0?'caiu':'subiu'} ${fmt(Math.abs(cv.cv_inclinacao_pp_ano),2)} p.p. por ano (${pv(cv.cv_p)}): ${cv.cv_p<.05?(cv.cv_inclinacao_pp_ano<0?'os preços estão se aproximando entre estados':'os preços estão se afastando entre estados'):'sem tendência estatisticamente distinguível'}.`;
+    scatter($('r-beta'),cv.pontos.map(p=>[p[1],p[3],p[0]]),{aria:'Convergência beta',xl:'Preço inicial (R$/L)',xFmt:v=>fmt(v,1),yFmt:v=>fmt(v,0)+'%'});
+  }
+  if(df){
+    heat($('r-dif'),{rows:df.ufs,cols:df.lags.map(l=>(l>0?'+':'')+l),mat:df.mat,color:corrColor,fmt:v=>fmt(v,2),show:false,leg:`<div class="hm-leg"><span>corr. baixa</span><i style="background:linear-gradient(90deg,rgba(255,181,71,.06),rgba(255,181,71,.96))"></i><span>alta</span></div>`});
+    const a=df.lideres.filter(x=>x.lag_melhor>0).map(x=>x.uf),b=df.lideres.filter(x=>x.lag_melhor<0).map(x=>x.uf);
+    $('r-dif-i').textContent=`${a.length?`Antecipam o país: ${a.join(', ')}. `:'Nenhuma UF antecipa o país de forma clara. '}${b.length?`Seguem o país: ${b.join(', ')}. `:''}As demais se movem junto (lag 0).`;
+  }
+  if(et){
+    heat($('r-eh'),{rows:et.heat.ufs,cols:et.heat.trim.map(t=>t.replace(/^20(\d\d)Q(\d)/,'T$2/$1')),mat:et.heat.mat,color:ratioColor,fmt:v=>fmt(v,2),show:et.heat.trim.length<=14,leg:`<div class="hm-leg"><span>etanol compensa</span><i style="background:linear-gradient(90deg,rgba(52,211,160,.9),rgba(52,211,160,.18),rgba(124,156,255,.14),rgba(124,156,255,.74))"></i><span>não compensa (0,70 no centro)</span></div>`});
+    $('r-et').innerHTML=`<thead><tr><th>UF</th><th class="n">Razão</th><th class="n">≤0,70</th><th class="n">Meia-vida</th><th class="n">Coint.</th></tr></thead><tbody>`+et.tabela.map(d=>`<tr><td><b>${d.uf}</b></td><td class="n">${fmt(d.razao_media,3)}</td><td class="n">${fmt(d.pct_abaixo_70,0)}%</td><td class="n">${d.meia_vida_sem==null?'n/d':fmt(d.meia_vida_sem,0)+' sem'}</td><td class="n">${d.p_coint==null?'n/d':`<span class="badge ${d.p_coint<.05?'g':'a'}">${d.p_coint<.05?'sim':'não'}</span>`}</td></tr>`).join('')+'</tbody>';
+    const mv=et.tabela.map(d=>d.meia_vida_sem).filter(x=>x!=null).sort((a,b)=>a-b);
+    $('r-et-i').textContent=mv.length?`A meia-vida mediana do desvio da razão é de ${fmt(mv[Math.floor(mv.length/2)],0)} semanas: quanto maior, mais lento o mercado corrige um etanol caro ou barato demais.`:'';
+  }
+}
+
+/* ---------- abas ---------- */
+const TABS=[['visao-geral','Visão geral','grid',renderOverview],['geografia','Geografia','pin',renderGeo],['concorrencia','Concorrência','target',renderComp],['anomalias','Anomalias e previsão','alert',renderAnom],['series','Séries e previsão','wave',renderSeries],['dinamica','Dinâmica de preços','layers',renderDin],['regioes','Regiões e etanol','map',renderReg]];
+$('logo').innerHTML=ico('fuel');
+$('tabs').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${ico(t[2])}${t[1]}</a>`).join('');
+let cur=null;
+function show(){
+  const id=(location.hash||'').slice(1),t=TABS.find(x=>x[0]===id)||TABS[0];cur=t;
+  TABS.forEach(x=>{$('tab-'+x[0]).classList.toggle('on',x===t)});
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.t===t[0])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  t[3]();
+}
+initOverview();initGeo();initAnom();
+window.addEventListener('hashchange',show);
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>cur&&cur[3](),150)});
+show();
+</script>
+</body>
+</html>

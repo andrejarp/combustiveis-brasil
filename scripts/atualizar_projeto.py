@@ -33,6 +33,7 @@ NOTEBOOKS_COM_EXPORTACAO = [
     "10_paridade_etanol_gasolina.ipynb",
     "12_hhi_concentracao.ipynb",
     "13_clustering_municipios.ipynb",
+    "14_previsao_preco.ipynb", 
 ]
 
 
@@ -84,13 +85,13 @@ def main():
 def _executar_atualizacao():
     sucesso_total = True
 
-    if not rodar([sys.executable, "scripts/pipeline_mensal.py"], "Etapa 1/3 -- Ingestão ANP (meses novos)"):
+    if not rodar([sys.executable, "scripts/pipeline_mensal.py"], "Etapa 1/5 -- Ingestão ANP (meses novos)"):
         sucesso_total = False
 
-    if not rodar([sys.executable, "src/ingestion/ingest_ipca.py"], "Etapa 2/3 -- Atualização do IPCA"):
+    if not rodar([sys.executable, "src/ingestion/ingest_ipca.py"], "Etapa 2/5 -- Atualização do IPCA"):
         sucesso_total = False
 
-    print(f"\n{'=' * 70}\nEtapa 3/3 -- Reexecutando notebooks de exportação pro Power BI\n{'=' * 70}")
+    print(f"\n{'=' * 70}\nEtapa 3/5 -- Reexecutando notebooks de exportação pro Power BI\n{'=' * 70}")
     falhas_notebook = []
     for nb in NOTEBOOKS_COM_EXPORTACAO:
         ok = rodar(
@@ -103,6 +104,14 @@ def _executar_atualizacao():
         )
         if not ok:
             falhas_notebook.append(nb)
+            sucesso_total = False
+
+    if falhas_notebook:
+        print("\n[ATENÇÃO] Etapas 4/5 e 5/5 (análises avançadas e painel HTML) puladas: há notebooks com falha e o painel leria resultados defasados.")
+    else:
+        if not rodar([sys.executable, "scripts/analises_avancadas.py"], "Etapa 4/5 -- Análises avançadas (Python)"):
+            sucesso_total = False
+        if not rodar([sys.executable, "scripts/gerar_painel_html.py"], "Etapa 5/5 -- Gerando painel HTML (docs/painel)"):
             sucesso_total = False
 
     print(f"\n{'=' * 70}\nRESUMO DA ATUALIZAÇÃO\n{'=' * 70}")

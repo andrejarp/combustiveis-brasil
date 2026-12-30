@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Combustíveis Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B13; --s1:#0E1422; --s2:#141C2E; --line:#1F2A40; --line2:#2A3753;
+  --text:#E7ECF6; --muted:#8B98B2; --faint:#566178;
+  --gas:#FFB547; --eth:#34D3A0; --die:#7C9CFF;
+  --good:#34D3A0; --bad:#FF6B6B;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Manrope','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1100px 420px at 12% -6%,rgba(255,181,71,.10),transparent 60%),radial-gradient(900px 380px at 100% 0%,rgba(124,156,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);margin:0;font-weight:700;text-wrap:balance}
+header.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:28px 0 18px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#1a1204;background:linear-gradient(135deg,#FFC66E,#FF9F1C);box-shadow:0 8px 24px rgba(255,159,28,.28)}
+.logo svg{width:24px;height:24px}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.1;letter-spacing:-.01em}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta b{color:var(--text);font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(7,11,19,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.tabs a{display:flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none;color:var(--muted);padding:9px 14px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid transparent}
+nav.tabs a svg{width:17px;height:17px}
+nav.tabs a:hover{color:var(--text);background:var(--s1)}
+nav.tabs a[aria-current="page"]{color:var(--text);background:var(--s2);border-color:var(--line2)}
+nav.tabs a[aria-current="page"] svg{color:var(--gas)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gas);outline-offset:2px}
+main.wrap{padding:24px 20px 56px}
+@media (max-width:520px){main.wrap{padding:20px 16px 48px}}
+.tab{display:none;gap:18px}
+.tab.on{display:grid}
+.card{background:linear-gradient(180deg,var(--s1),#0B111D);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.card-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+h2{font-size:19px;letter-spacing:-.005em}
+.sub{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px}
+.kpi::after{content:"";position:absolute;inset:auto -30px -50px auto;width:130px;height:130px;border-radius:50%;background:var(--tint,var(--gas));opacity:.10;filter:blur(8px)}
+.kpi .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--tint,var(--gas));background:color-mix(in srgb,var(--tint,var(--gas)) 14%,transparent);border:1px solid color-mix(in srgb,var(--tint,var(--gas)) 28%,transparent)}
+.kpi .ic svg{width:19px;height:19px}
+.kpi .lb{margin-top:14px;color:var(--muted);font-size:13px;font-weight:600}
+.kpi .val{font-family:var(--display);font-size:clamp(30px,3.2vw,40px);font-weight:700;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:.5em;color:var(--muted);font-weight:500;margin-right:3px}
+.kpi .ft{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill.good{color:var(--good);background:rgba(52,211,160,.12)}
+.pill.bad{color:var(--bad);background:rgba(255,107,107,.12)}
+.chips,.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.seg button{font:600 13px var(--body);color:var(--muted);background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--line2)}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip[aria-pressed="false"] i{background:var(--faint)}
+.seg button[aria-pressed="true"]{color:#1a1204;background:var(--c,var(--gas));border-color:transparent}
+.chart{position:relative;width:100%;min-height:200px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.gl{stroke:#1B2538;stroke-width:1}
+.ax{fill:var(--faint);font:500 11.5px var(--body);font-variant-numeric:tabular-nums}
+.cx{stroke:var(--line2);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;top:6px;pointer-events:none;background:#0A0F1A;border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font-size:12.5px;min-width:150px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:3}
+.tip b{display:block;margin-bottom:5px;color:var(--text)}
+.tip div{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip div span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
+.tip div em{font-style:normal;color:var(--text);font-weight:700}
+.jumps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.jumps>span{color:var(--muted);font-size:12.5px;align-self:center;margin-right:2px}
+.jump{display:inline-flex;gap:7px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.jump i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.jump b{font-weight:700}
+.insight{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,181,71,.07);border:1px solid rgba(255,181,71,.18);color:#F1DDB8;font-size:13.5px}
+.dp-axis{position:relative;height:18px;font-size:11.5px;color:var(--faint);margin:0 56px 4px var(--kw,38px)}
+.dp-axis span{position:absolute;top:0;white-space:nowrap}
+.dp-axis .l{left:0}.dp-axis .r{right:0}.dp-axis .m{transform:translateX(-50%);color:var(--muted)}
+.dp-row{display:grid;grid-template-columns:var(--kw,38px) 1fr 56px;align-items:center;height:25px;font-variant-numeric:tabular-nums}
+.dp-k{font-weight:700;font-size:12.5px;color:var(--text);white-space:nowrap}
+.dp-track{position:relative;height:100%}
+.dp-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.dp-ref{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--line2)}
+.dp-dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(7,11,19,.9)}
+.dp-dot.up{background:var(--bad)} .dp-dot.dn{background:var(--good)}
+.dp-v{text-align:right;font-size:12.5px;color:var(--muted)}
+.b-row{display:grid;grid-template-columns:minmax(110px,170px) 1fr 62px;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #141C2D;font-variant-numeric:tabular-nums}
+.b-row:last-child{border-bottom:0}
+.b-k span{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.b-k small{display:block;color:var(--faint);font-size:11.5px}
+.b-track{height:9px;border-radius:5px;background:#141C2D;overflow:hidden}
+.b-track i{display:block;height:100%;border-radius:5px}
+.b-v{text-align:right;font-size:13px;font-weight:700}
+.stackbar{display:flex;height:46px;border-radius:12px;overflow:hidden;gap:3px}
+.stackbar div{display:flex;align-items:center;justify-content:center;font:700 14px var(--display);color:#111;min-width:34px}
+.hhi-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.hhi-list div{border-left:3px solid var(--c);padding:2px 0 2px 12px}
+.hhi-list b{display:block;font:700 22px var(--display);font-variant-numeric:tabular-nums}
+.hhi-list span{display:block;color:var(--muted);font-size:12.5px}
+.cl h3{font-size:18px;margin-top:10px}
+.cl .tag{color:var(--muted);font-size:13px;margin:2px 0 14px}
+.cl .big{font:700 34px var(--display);font-variant-numeric:tabular-nums;line-height:1}
+.cl .big small{font:500 13px var(--body);color:var(--muted);margin-left:6px}
+.cl .share{height:6px;border-radius:3px;background:#141C2D;margin:10px 0 16px;overflow:hidden}
+.cl .share i{display:block;height:100%;background:var(--c)}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px;margin-bottom:9px;font-variant-numeric:tabular-nums}
+.m span{color:var(--muted)} .m b{text-align:right}
+.m .tr{grid-column:1/-1;height:5px;border-radius:3px;background:#141C2D;overflow:hidden}
+.m .tr i{display:block;height:100%;background:var(--c);opacity:.85}
+.cl .ex{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.cl .ex b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:left;font-weight:600;padding:0 8px 8px}
+td{padding:9px 8px;border-top:1px solid #141C2D;font-size:13px;vertical-align:middle}
+td.n{text-align:right} th.n{text-align:right}
+td .nm{font-weight:600;display:block;line-height:1.25}
+td small{color:var(--faint);font-size:11.5px}
+.rk{width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;background:var(--s2);color:var(--muted);font-size:11.5px;font-weight:700}
+.note{margin:14px 0 0;color:var(--faint);font-size:12px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--faint);font-size:12.5px}
+.scroll{overflow-x:auto}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:1fr}}
+@media (max-width:520px){.wrap{padding:0 16px}.kpis{grid-template-columns:1fr}.card{padding:16px}.hhi-list{grid-template-columns:1fr}.b-row{grid-template-columns:1fr 54px;}.b-track{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.hm{display:grid;grid-template-columns:38px repeat(var(--n),minmax(0,1fr));gap:2px;font-size:11px;font-variant-numeric:tabular-nums}
+.hm-c{color:var(--faint);text-align:center;padding-bottom:3px;font-weight:600}
+.hm-r{color:var(--muted);font-weight:700;align-self:center;font-size:12px}
+.hm-x{height:22px;border-radius:4px;display:grid;place-items:center;color:#0A0F1A;font-weight:700;font-size:10.5px}
+.hm-leg{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--faint);font-size:11.5px}
+.hm-leg i{display:block;height:8px;width:120px;border-radius:4px}
+.meth{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;color:var(--faint);font-size:12.5px}
+.meth summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:12.5px;list-style:none}
+.meth summary::before{content:"+";display:inline-block;width:16px;color:var(--gas)}
+.meth[open] summary::before{content:"−"}
+.meth p{margin:8px 0 0;line-height:1.55}
+.sec{display:flex;align-items:center;gap:12px;margin:10px 0 -4px;color:var(--muted);font:600 12px var(--body);letter-spacing:.09em;text-transform:uppercase}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;background:rgba(124,156,255,.14);color:#B8C7FF}
+.badge.g{background:rgba(52,211,160,.14);color:#7FE6C3}.badge.a{background:rgba(255,181,71,.14);color:#FFD08A}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.stk{display:flex;align-items:flex-end;gap:3px;height:230px}
+.stk>div{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0;position:relative}
+.stk>div i{display:block;width:100%}
+.stk>div:first-child i:first-child{border-radius:0 0 0 6px}
+.stk-x{display:flex;gap:3px;margin-top:6px;font-size:10.5px;color:var(--faint)}
+.stk-x span{flex:1;text-align:center;overflow:hidden;white-space:nowrap}
+.tbl-sm td,.tbl-sm th{padding:7px 8px}
+.empty{padding:26px;border:1px dashed var(--line2);border-radius:14px;color:var(--muted);text-align:center}
+.cols2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media (max-width:980px){.cols2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" id="logo"></span>
+      <div>
+        <h1>Combustíveis no Brasil</h1>
+        <p>Preços de revenda por posto, município e bandeira</p>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+</div>
+<nav class="tabs" aria-label="Seções do painel"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+  <section class="tab" id="tab-visao-geral">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>Preço médio mensal por combustível</h2><p class="sub">R$ por litro, média de todos os postos coletados no mês. Gasolina = comum (sem aditivada); diesel = comum + S10.</p></div>
+        <div class="chips" id="chips-price"></div>
+      </div>
+      <div class="chart" id="ch-price"></div>
+      <div class="jumps" id="jumps"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><h2>Gasolina contra a inflação</h2><p class="sub" id="infl-sub"></p></div><div class="chips" id="chips-infl"></div></div>
+      <div class="chart" id="ch-infl"></div>
+      <p class="insight" id="infl-insight"></p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-geografia">
+    <div class="card-h" style="margin:0">
+      <div><h2>Onde cada combustível é mais caro</h2><p class="sub" id="geo-sub"></p></div>
+      <div class="seg" id="fuelseg" role="group" aria-label="Combustível"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Preço médio por estado</h2>
+        <p class="sub" id="uf-sub"></p>
+        <div style="height:14px"></div>
+        <div id="uf-plot"></div>
+        <p class="insight" id="uf-insight"></p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Preço médio por bandeira</h2>
+          <p class="sub">Bandeiras com 100 postos ou mais em cada combustível</p>
+          <div style="height:14px"></div>
+          <div id="band-plot"></div>
+          <p class="note" id="band-note"></p>
+        </div>
+        <div class="card">
+          <h2>Quando o etanol compensa</h2>
+          <p class="sub">Share de semanas com etanol a até 70% do preço da gasolina, por estado</p>
+          <div style="height:10px"></div>
+          <div id="par"></div>
+          <p class="insight" id="par-insight"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-concorrencia">
+    <div class="card">
+      <div class="card-h"><div><h2>Concentração de mercado nos municípios</h2><p class="sub" id="hhi-sub"></p></div></div>
+      <div class="stackbar" id="hhi-bar" role="img" aria-label="Municípios por faixa de concentração"></div>
+      <div class="hhi-list" id="hhi-list"></div>
+    </div>
+    <div>
+      <div class="card-h" style="margin:4px 0 12px"><div><h2>Perfis de município</h2><p class="sub">Agrupamento por preço, número de postos, HHI, dispersão e volatilidade. Valores são médias de cada grupo.</p></div></div>
+      <div class="grid3" id="clusters"></div>
+      <p class="note">Os nomes dos perfis são uma leitura automática das médias de cada grupo (regra no script gerar_painel_html.py), não vêm do modelo.</p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-anomalias">
+    <div class="kpis" id="an-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Postos persistentemente caros</h2>
+        <p class="sub">Os 10 maiores desvios em relação ao esperado para o município</p>
+        <div class="scroll" style="margin-top:14px"><table id="tb-caros"></table></div>
+        <p class="insight" id="caros-insight"></p>
+      </div>
+      <div class="card">
+        <h2>Postos mais voláteis</h2>
+        <p class="sub">Volatilidade residual dos preços, os 15 maiores</p>
+        <div style="height:10px"></div>
+        <div id="vol"></div>
+        <p class="insight" id="vol-insight"></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>Previsão semanal da gasolina</h2><p class="sub">Gasolina comum, média semanal de todos os postos (notebook 14). Preço real contra o modelo e contra a previsão ingênua (semana anterior)</p></div>
+        <div class="chips" id="chips-fc"></div>
+      </div>
+      <div class="chart" id="ch-fc"></div>
+      <p class="insight" id="fc-insight"></p>
+    </div>
+    <p class="note" style="margin:0">Desvio e volatilidade aparecem como estão gravados nas tabelas de resultado do modelo; a unidade não está documentada lá.</p>
+  </section>
+  <section class="tab" id="tab-series"></section>
+  <section class="tab" id="tab-dinamica"></section>
+  <section class="tab" id="tab-regioes"></section>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+/* ---------- dados: injetados por scripts/gerar_painel_html.py (não edite aqui) ---------- */
+const DADOS=/*__DADOS__*/null;
+const {LAB,P,IDX,KPI,UF,BAND,PAR,HHI,CL,CAROS,NCAROS,NBARATOS,VOL,FC,META}=DADOS;
+const COL={gas:'#FFB547',eth:'#34D3A0',die:'#7C9CFF',anp:'#FFB547',ipg:'#FF7A6B',ipc:'#8B98B2'};
+
+/* ---------- utilitários ---------- */
+const fmt=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=(v,d=2)=>'R$ '+fmt(v,d);
+const sgn=(v,d=1)=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),d);
+const I={
+ fuel:'<path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/>',
+ trend:'<path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/>',
+ pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ alert:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+ pct:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ up:'<path d="m18 15-6-6-6 6"/>'
+};
+const ico=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const $=id=>document.getElementById(id);
+const topOf=arr=>{const c={};arr.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]};
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r))),f=r/p;return (f<1.5?1:f<3?2:f<7?5:10)*p}
+
+function lineChart(el,o){
+  const W=Math.max(300,el.clientWidth),H=o.height||300,m={l:46,r:18,t:12,b:28};
+  const vis=o.series.filter(s=>s.on!==false);
+  const vals=vis.flatMap(s=>s.values);
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+  const step=niceStep((hi-lo)/4),ticks=[];
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)ticks.push(+v.toFixed(6));
+  const n=o.labels.length,x=i=>m.l+(W-m.l-m.r)*i/(n-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const every=o.every?o.every(W):1;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.aria}">`;
+  ticks.forEach(t=>{s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(y(t)+4).toFixed(1)}" text-anchor="end">${o.yFmt(t)}</text>`});
+  o.labels.forEach((l,i)=>{if(i%every===0)s+=`<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  vis.forEach(se=>{
+    const d=se.values.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.3}" stroke-linejoin="round" stroke-linecap="round"${se.dash?` stroke-dasharray="${se.dash}"`:''}/>`;
+    const li=se.values.length-1;s+=`<circle cx="${x(li).toFixed(1)}" cy="${y(se.values[li]).toFixed(1)}" r="4" fill="${se.color}" stroke="#0E1422" stroke-width="2"/>`;
+  });
+  s+=`<line class="cx" y1="${m.t}" y2="${H-m.b}" x1="0" x2="0" style="display:none"/>`;
+  vis.forEach(se=>s+=`<circle class="hd" r="5" fill="${se.color}" stroke="#0E1422" stroke-width="2" style="display:none"/>`);
+  s+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" class="hit"/></svg><div class="tip" hidden></div>`;
+  el.innerHTML=s;
+  const svg=el.querySelector('svg'),hit=el.querySelector('.hit'),cx=el.querySelector('.cx'),hd=[...el.querySelectorAll('.hd')],tip=el.querySelector('.tip');
+  function move(e){
+    const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*(W/r.width);
+    const i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(n-1))));
+    cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.style.display='';
+    vis.forEach((se,k)=>{hd[k].setAttribute('cx',x(i));hd[k].setAttribute('cy',y(se.values[i]));hd[k].style.display=''});
+    tip.innerHTML=`<b>${o.labels[i]}</b>`+vis.map(se=>`<div style="--c:${se.color}"><span>${se.name}</span><em>${o.tipFmt(se.values[i])}</em></div>`).join('');
+    tip.hidden=false;
+    const tw=tip.offsetWidth,left=x(i)>W*.6?x(i)-tw-14:x(i)+14;tip.style.left=Math.max(0,left)+'px';
+  }
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{cx.style.display='none';hd.forEach(h=>h.style.display='none');tip.hidden=true});
+}
+function dotPlot(el,rows,o){
+  const vals=rows.map(r=>r.v);let lo=Math.min(...vals,o.ref),hi=Math.max(...vals,o.ref);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const pos=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+  el.style.setProperty('--kw',(o.kw||38)+'px');
+  const mp=Math.min(80,Math.max(20,+pos(o.ref)));
+  el.innerHTML=`<div class="dp-axis"><span class="l">mais barato</span><span class="m" style="left:${mp}%">média ${brl(o.ref)}</span><span class="r">mais caro</span></div>`+
+   rows.map(r=>`<div class="dp-row"><span class="dp-k">${r.k}</span><span class="dp-track"><i class="dp-ref" style="left:${pos(o.ref)}%"></i><b class="dp-dot ${r.v>o.ref?'up':'dn'}" style="left:${pos(r.v)}%"></b></span><span class="dp-v">${fmt(r.v)}</span></div>`).join('');
+}
+function bars(el,rows,o){
+  el.innerHTML=rows.map(r=>`<div class="b-row"><div class="b-k"><span>${r.k}</span>${r.sub?`<small>${r.sub}</small>`:''}</div><div class="b-track"><i style="width:${(r.v/o.max*100).toFixed(1)}%;background:${r.c||o.color}"></i></div><div class="b-v">${o.fmt(r.v)}</div></div>`).join('');
+}
+function chips(el,items,onchange){
+  el.innerHTML=items.map((it,i)=>`<button class="chip" style="--c:${it.color}" aria-pressed="${it.on!==false}" data-i="${i}"><i></i>${it.name}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const it=items[+b.dataset.i];const act=items.filter(x=>x.on!==false).length;if(it.on!==false&&act===1)return;it.on=it.on===false;b.setAttribute('aria-pressed',it.on!==false);onchange()}));
+}
+
+/* ---------- cabeçalho e rodapé ---------- */
+const PERIODO=`${META.inicio} a ${META.fim}`;
+$('meta').innerHTML=`<span><b>${fmt(META.coletas/1e6,2)} mi</b> de coletas</span><span><b>${META.postos.toLocaleString('pt-BR')}</b> postos</span><span><b>${META.municipios}</b> municípios</span><span>${PERIODO}</span>`;
+$('foot').textContent=`Dados de revenda de combustíveis da ANP, processados no modelo do projeto. Painel gerado em ${META.gerado_em}; dados da ANP até ${META.ultima_coleta}. Médias por estado e bandeira cobrem todo o período.${DADOS.AV&&DADOS.AV.meta?` Análises avançadas geradas em ${DADOS.AV.meta.gerado_em}.`:''}`;
+$('infl-sub').textContent=`Índice com ${META.inicio} = 100`;
+$('geo-sub').textContent=`Média de todo o período, ${PERIODO}`;
+
+/* ---------- Visão geral ---------- */
+const FUELS=[{k:'gas',name:'Gasolina',color:COL.gas},{k:'eth',name:'Etanol',color:COL.eth},{k:'die',name:'Diesel',color:COL.die}];
+const priceSeries=FUELS.map(f=>({name:f.name,color:f.color,values:P[f.k],on:true}));
+const inflSeries=[{name:'Gasolina (ANP)',color:COL.anp,values:IDX.anp},{name:'IPCA gasolina',color:COL.ipg,values:IDX.ipg},{name:'IPCA geral',color:COL.ipc,values:IDX.ipc,dash:'5 4'}];
+const everyMonths=W=>W<520?12:6;
+function renderOverview(){
+  const gap=KPI.anp-KPI.ipc;
+  $('kpis').innerHTML=[
+   {ic:'fuel',t:'#FFB547',lb:`Gasolina comum, média de ${META.fim}`,val:`<small>R$</small>${fmt(KPI.preco)}`,ft:`<span class="pill ${KPI.varMes<0?'good':'bad'}">${ico(KPI.varMes<0?'down':'up').replace('<svg','<svg width="12" height="12"')}${sgn(KPI.varMes,2)}%</span> frente ao mês anterior`},
+   {ic:'trend',t:'#FFB547',lb:'Alta acumulada da gasolina',val:`${sgn(KPI.anp,1)}%`,ft:`preço médio mensal, gasolina comum, ${PERIODO}`},
+   {ic:'pulse',t:'#FF7A6B',lb:'IPCA da gasolina',val:`${sgn(KPI.ipg,1)}%`,ft:'no mesmo período'},
+   {ic:'pct',t:'#8B98B2',lb:'IPCA geral',val:`${sgn(KPI.ipc,1)}%`,ft:`gasolina ${sgn(gap,1)} p.p. em relação ao IPCA geral`}
+  ].map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('');
+  lineChart($('ch-price'),{labels:LAB,series:priceSeries,yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:everyMonths,aria:'Preço médio mensal de gasolina, etanol e diesel'});
+  lineChart($('ch-infl'),{labels:LAB,series:inflSeries,yFmt:v=>fmt(v,0),tipFmt:v=>fmt(v,1),every:everyMonths,aria:'Índice de combustíveis contra IPCA'});
+}
+function renderJumps(){
+  const out=[];
+  FUELS.forEach(f=>{for(let i=1;i<LAB.length;i++){out.push({f,l:LAB[i],p:(P[f.k][i]/P[f.k][i-1]-1)*100})}});
+  out.sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));
+  $('jumps').innerHTML='<span>Maiores variações de um mês para o outro:</span>'+out.slice(0,5).map(j=>`<span class="jump" style="--c:${j.f.color}"><i></i>${j.f.name} ${j.l} <b style="color:${j.p>0?'var(--bad)':'var(--good)'}">${sgn(j.p,1)}%</b></span>`).join('');
+}
+function initOverview(){
+  chips($('chips-price'),priceSeries,()=>lineChart($('ch-price'),{labels:LAB,series:priceSeries,yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:everyMonths,aria:'Preço médio mensal'}));
+  chips($('chips-infl'),inflSeries,()=>lineChart($('ch-infl'),{labels:LAB,series:inflSeries,yFmt:v=>fmt(v,0),tipFmt:v=>fmt(v,1),every:everyMonths,aria:'Índice de combustíveis contra IPCA'}));
+  renderJumps();
+  const a=IDX.anp.at(-1),c=IDX.ipc.at(-1),g=IDX.ipg.at(-1);
+  $('infl-insight').textContent=`Em ${META.fim} o índice de preço da gasolina (ANP) está em ${fmt(a,1)}, contra ${fmt(c,1)} do IPCA geral. O IPCA da gasolina está em ${fmt(g,1)}, ${sgn(g-a,1)} ponto em relação ao índice de preço médio coletado.`;
+}
+
+/* ---------- Geografia ---------- */
+let fuelIdx=0;
+function renderGeo(){
+  const f=FUELS[fuelIdx];
+  const rows=Object.entries(UF).map(([k,v])=>({k,v:v[fuelIdx]})).sort((a,b)=>b.v-a.v);
+  const ref=rows.reduce((s,r)=>s+r.v,0)/rows.length;
+  dotPlot($('uf-plot'),rows,{ref,kw:34});
+  $('uf-sub').textContent=`${f.name}, R$ por litro. Linha tracejada: média simples dos ${rows.length} estados.`;
+  const hi=rows[0],lo=rows.at(-1);
+  $('uf-insight').textContent=`${hi.k} tem o maior preço médio (${brl(hi.v)}) e ${lo.k} o menor (${brl(lo.v)}). A diferença é de ${brl(hi.v-lo.v)} por litro, ${fmt((hi.v/lo.v-1)*100,0)}% a mais.`;
+  const br=Object.entries(BAND).map(([k,v])=>({k,v:v[fuelIdx]})).sort((a,b)=>b.v-a.v);
+  const bref=br.reduce((s,r)=>s+r.v,0)/br.length;
+  dotPlot($('band-plot'),br,{ref:bref,kw:112});
+  $('band-note').textContent=`${br.at(-1).k} é a mais barata em ${f.name.toLowerCase()} (${brl(br.at(-1).v)}) e ${br[0].k} a mais cara (${brl(br[0].v)}). Vibra e Vibra Energia aparecem separadas na base.`;
+}
+function renderPar(){
+  const all=Object.entries(PAR).sort((a,b)=>b[1][2]-a[1][2]);
+  const rows=all.filter(([,v])=>v[2]>0).map(([k,v])=>({k,sub:`razão ${fmt(v[1],3)} · ${v[0]} semanas`,v:v[2]*100,c:v[1]<=.7?'#34D3A0':'#3A4663'}));
+  bars($('par'),rows,{max:100,fmt:v=>fmt(v,0)+'%',color:'#3A4663'});
+  const ok=all.filter(([,v])=>v[1]<=.7).map(([k])=>k);
+  const zero=all.filter(([,v])=>v[2]===0).map(([k])=>k);
+  $('par-insight').textContent=`Em ${ok.length?ok.join(', '):'nenhum estado'} a razão média etanol/gasolina fica em 0,70 ou menos (barras verdes). ${zero.length?`Em ${zero.join(', ')} o etanol não compensou em nenhuma semana.`:''}`;
+}
+function initGeo(){
+  const seg=$('fuelseg');
+  seg.innerHTML=FUELS.map((f,i)=>`<button style="--c:${f.color}" aria-pressed="${i===fuelIdx}" data-i="${i}">${f.name}</button>`).join('');
+  seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{fuelIdx=+b.dataset.i;seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderGeo()}));
+  renderPar();
+}
+
+/* ---------- Concorrência ---------- */
+function renderComp(){
+  const tot=HHI.reduce((s,h)=>s+h[1],0);
+  $('hhi-sub').textContent=`Faixas do índice HHI nos ${tot} municípios analisados`;
+  $('hhi-bar').innerHTML=HHI.map(h=>`<div style="flex:${h[1]};background:${h[3]}">${h[1]}</div>`).join('');
+  $('hhi-list').innerHTML=HHI.map(h=>`<div style="--c:${h[3]}"><b>${fmt(h[1]/tot*100,0)}%</b><span>${h[0]}: ${h[1]} municípios, HHI médio ${fmt(h[2],0)}</span></div>`).join('');
+  const mx=k=>Math.max(...CL.map(c=>c[k]));
+  const metrics=[['p','Preço médio',v=>brl(v,2)],['pt','Postos por município',v=>fmt(v,1)],['h','HHI médio',v=>fmt(v,0)],['d','Dispersão de preço (CV)',v=>fmt(v,3)],['v','Volatilidade temporal',v=>fmt(v,3)]];
+  const total=CL.reduce((s,c)=>s+c.n,0);
+  $('clusters').innerHTML=CL.map(c=>`<article class="card cl" style="--c:${c.cor}"><span class="dot"></span><h3>${c.nome}</h3><p class="tag">${c.tag}</p><div class="big">${c.n}<small>municípios</small></div><div class="share"><i style="width:${c.n/total*100}%"></i></div>${metrics.map(([k,l,f])=>`<div class="m"><span>${l}</span><b>${f(c[k])}</b><div class="tr"><i style="width:${c[k]/mx(k)*100}%"></i></div></div>`).join('')}<div class="ex"><b>Exemplos (mais postos):</b> ${c.ex}</div></article>`).join('');
+}
+
+/* ---------- Anomalias e previsão ---------- */
+const mae=a=>a.reduce((s,x,i)=>s+Math.abs(x-FC.real[i]),0)/a.length;
+const fcSeries=[{name:'Real',color:'#E7ECF6',values:FC.real,w:2.6},{name:'Modelo',color:'#FFB547',values:FC.mod},{name:'Semana anterior',color:'#7C9CFF',values:FC.base,dash:'5 4',w:2}];
+function renderFc(){lineChart($('ch-fc'),{labels:FC.l,series:fcSeries,yFmt:v=>fmt(v,2),tipFmt:v=>brl(v,3),every:W=>W<520?2:1,height:280,aria:'Previsão semanal do preço da gasolina'})}
+function renderAnom(){
+  const mm=mae(FC.mod),mb=mae(FC.base),gain=(1-mm/mb)*100;
+  $('an-kpis').innerHTML=[
+   {ic:'alert',t:'#FF6B6B',lb:'Postos persistentemente caros',val:NCAROS[0],ft:`desvio médio de ${sgn(NCAROS[1],3)}`},
+   {ic:'target',t:'#34D3A0',lb:'Postos persistentemente baratos',val:NBARATOS[0],ft:`desvio médio de ${sgn(NBARATOS[1],3)}`},
+   {ic:'pulse',t:'#FFB547',lb:'Erro médio do modelo',val:`<small>R$</small>${fmt(mm,3)}`,ft:`${sgn(-gain,0)}% frente à semana anterior (R$ ${fmt(mb,3)})`}
+  ].map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('');
+  $('tb-caros').innerHTML=`<thead><tr><th>#</th><th>Posto</th><th class="n">Semanas</th><th class="n">Desvio</th></tr></thead><tbody>`+CAROS.map((r,i)=>`<tr><td><span class="rk">${i+1}</span></td><td><span class="nm">${r[0]}</span><small>${r[1]} · ${r[4]}</small></td><td class="n">${r[2]}</td><td class="n"><b>${fmt(r[3],3)}</b></td></tr>`).join('')+'</tbody>';
+  const [tm,tmn]=topOf(CAROS.map(r=>r[4])),[tb,tbn]=topOf(CAROS.map(r=>r[1]));
+  $('caros-insight').textContent=`${tmn} dos ${CAROS.length} ficam em ${tm} e ${tbn} são da bandeira ${tb}.`;
+  const [vm,vmn]=topOf(VOL.map(r=>r[2]));
+  bars($('vol'),VOL.map(r=>({k:r[0],sub:`${r[1]} · ${r[2]}`,v:r[3],c:(vmn>1&&r[2]===vm)?'#FFB547':'#4A5878'})),{max:VOL[0][3],fmt:v=>fmt(v,3),color:'#4A5878'});
+  $('vol-insight').textContent=`${vmn} dos ${VOL.length} postos mais voláteis estão em ${vm}${vmn>1?' (em destaque)':''}.`;
+  renderFc();
+  const curta=FC.l.length<26?' É uma janela curta: a vantagem ainda precisa de mais semanas para ser confirmada.':'';
+  $('fc-insight').textContent=`Nas ${FC.l.length} semanas avaliadas o modelo errou R$ ${fmt(mm,3)} em média, contra R$ ${fmt(mb,3)} da previsão ingênua (${fmt(Math.abs(gain),0)}% ${gain>=0?'menor':'maior'}).${curta}`;
+}
+function initAnom(){chips($('chips-fc'),fcSeries,()=>renderFc())}
+
+/* ================= ANÁLISES AVANÇADAS (analises_avancadas.py) ================= */
+Object.assign(I,{
+ wave:'<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3-4 5-3"/>',
+ layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',
+ map:'<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2z"/><path d="M9 3v16M15 5v16"/>'
+});
+const AV=DADOS.AV||null;
+const has=k=>!!(AV&&AV[k]);
+const pv=(p)=>p<0.001?'p<0,001':'p='+fmt(p,3);
+const dtEvery=n=>W=>Math.max(1,Math.ceil(n/(W<520?4:8)));
+const PAL=['#FFB547','#34D3A0','#7C9CFF','#F472B6','#4CC9F0','#B388FF','#566178'];
+const card=(h,sub,inner,right='')=>`<div class="card"><div class="card-h"><div><h2>${h}</h2>${sub?`<p class="sub">${sub}</p>`:''}</div>${right}</div>${inner}</div>`;
+const meth=t=>`<details class="meth"><summary>Método e limites</summary><p>${t}</p></details>`;
+const kpiHTML=(items,cols)=>`<div class="kpis" style="grid-template-columns:repeat(${cols||items.length},minmax(0,1fr))">`+items.map(k=>`<div class="kpi" style="--tint:${k.t}"><span class="ic">${ico(k.ic)}</span><div class="lb">${k.lb}</div><div class="val">${k.val}</div><div class="ft">${k.ft}</div></div>`).join('')+'</div>';
+const missing=(root,key)=>{root.innerHTML=card('Análise indisponível','',`<div class="empty">${AV?`A análise <b>${key}</b> não foi gerada${AV.erros&&AV.erros[key]?`: ${AV.erros[key]}`:''}.`:'Rode <b>python scripts/analises_avancadas.py</b> e depois <b>python scripts/gerar_painel_html.py --so-html</b> para gerar estas análises.'}</div>`)};
+const sec=t=>`<div class="sec">${t}</div>`;
+
+function fan(el,o){
+  const W=Math.max(300,el.clientWidth),H=300,m={l:46,r:18,t:12,b:28};
+  const n=o.h.length,k=o.f.length,N=n+k;
+  const all=[...o.h,...o.lo95,...o.hi95];let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo)*.1;lo-=pd;hi+=pd;
+  const x=i=>m.l+(W-m.l-m.r)*i/(N-1),y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));
+  const step=niceStep((hi-lo)/4),ticks=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)ticks.push(+v.toFixed(6));
+  const last=o.h[n-1];
+  const band=(L,U,op)=>{const up=[[n-1,last],...U.map((v,i)=>[n+i,v])],dn=[[n-1,last],...L.map((v,i)=>[n+i,v])].reverse();
+    return `<polygon points="${[...up,...dn].map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}" fill="#FFB547" opacity="${op}"/>`};
+  const labs=[...o.hl,...o.fl],ev=Math.max(1,Math.ceil(N/(W<520?4:8)));
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Previsão com intervalos">`;
+  ticks.forEach(t=>{s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(y(t)+4).toFixed(1)}" text-anchor="end">${fmt(t,2)}</text>`});
+  labs.forEach((l,i)=>{if(i%ev===0)s+=`<text class="ax" x="${x(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  s+=`<line class="cx" x1="${x(n-1)}" x2="${x(n-1)}" y1="${m.t}" y2="${H-m.b}"/>`+band(o.lo95,o.hi95,.12)+band(o.lo80,o.hi80,.24);
+  s+=`<path d="${o.h.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="#E7ECF6" stroke-width="2.4" stroke-linejoin="round"/>`;
+  s+=`<path d="M${x(n-1).toFixed(1)} ${y(last).toFixed(1)}${o.f.map((v,i)=>`L${x(n+i).toFixed(1)} ${y(v).toFixed(1)}`).join('')}" fill="none" stroke="#FFB547" stroke-width="2.4" stroke-dasharray="5 4"/></svg>`;
+  el.innerHTML=s;
+}
+function heat(el,o){
+  el.innerHTML=`<div class="hm" style="--n:${o.cols.length}"><div></div>${o.cols.map(c=>`<div class="hm-c">${c}</div>`).join('')}`+
+   o.rows.map((r,i)=>`<div class="hm-r">${r}</div>`+o.mat[i].map((v,j)=>`<div class="hm-x" style="background:${v==null?'transparent':o.color(v)}" title="${r} · ${o.cols[j]}: ${v==null?'n/d':o.fmt(v)}">${o.show&&v!=null?o.fmt(v):''}</div>`).join('')).join('')+'</div>'+(o.leg||'');
+}
+const corrColor=v=>`rgba(255,181,71,${(.06+.9*Math.max(0,(v-.1)/.9)).toFixed(2)})`;
+const ratioColor=v=>v<=.7?`rgba(52,211,160,${(.18+.72*Math.min(1,(.7-v)/.15)).toFixed(2)})`:`rgba(124,156,255,${(.14+.6*Math.min(1,(v-.7)/.15)).toFixed(2)})`;
+function histChart(el,h){
+  const W=Math.max(300,el.clientWidth),H=240,m={l:40,r:10,t:10,b:28},n=h.n.length,mx=Math.max(...h.n)||1,bw=(W-m.l-m.r)/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Distribuição das variações semanais de preço">`;
+  [0,.5,1].forEach(f=>{const yy=m.t+(H-m.t-m.b)*(1-f);s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text class="ax" x="${m.l-6}" y="${yy+4}" text-anchor="end">${fmt(mx*f/1000,0)}k</text>`});
+  h.n.forEach((c,i)=>{const b=h.bins[i],hh=(H-m.t-m.b)*c/mx;s+=`<rect x="${(m.l+i*bw+1).toFixed(1)}" y="${(H-m.b-hh).toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${b<0?'#34D3A0':'#FF6B6B'}" opacity=".85"><title>${b}% a ${b+.5}%: ${c.toLocaleString('pt-BR')}</title></rect>`});
+  [-10,-5,0,5,10].forEach(v=>{const i=(v+10)/.5;s+=`<text class="ax" x="${(m.l+i*bw).toFixed(1)}" y="${H-8}" text-anchor="middle">${v>0?'+':''}${v}%</text>`});
+  el.innerHTML=s+'</svg>';
+}
+function stackCols(el,trim,series,names){
+  const tot=trim.map((_,i)=>names.reduce((a,k)=>a+series[k][i],0));
+  el.innerHTML=`<div class="stk">`+trim.map((t,i)=>`<div title="${t}">`+names.map((k,j)=>`<i style="height:${(series[k][i]/tot[i]*100).toFixed(2)}%;background:${PAL[j%PAL.length]}" title="${k}: ${fmt(series[k][i],1)}%"></i>`).join('')+'</div>').join('')+`</div><div class="stk-x">${trim.map((t,i)=>`<span>${i%2===0?t.replace(/^20(\d\d)Q(\d)/,'T$2/$1'):''}</span>`).join('')}</div><div class="legend">${names.map((k,j)=>`<span style="--c:${PAL[j%PAL.length]}">${k}</span>`).join('')}</div>`;
+}
+function scatter(el,pts,o){
+  const W=Math.max(300,el.clientWidth),H=300,m={l:48,r:16,t:14,b:36};
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const px=(x1-x0)*.08||.1,py=(y1-y0)*.12||.1;x0-=px;x1+=px;y0-=py;y1+=py;
+  const X=v=>m.l+(W-m.l-m.r)*(v-x0)/(x1-x0),Y=v=>m.t+(H-m.t-m.b)*(1-(v-y0)/(y1-y0));
+  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;
+  const b=xs.reduce((a,v,i)=>a+(v-mx)*(ys[i]-my),0)/xs.reduce((a,v)=>a+(v-mx)**2,0),a=my-b*mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${o.aria}">`;
+  const sx=niceStep((x1-x0)/4),sy=niceStep((y1-y0)/4);
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy)s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${m.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${o.yFmt(v)}</text>`;
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx)s+=`<text class="ax" x="${X(v).toFixed(1)}" y="${H-16}" text-anchor="middle">${o.xFmt(v)}</text>`;
+  s+=`<text class="ax" x="${W/2}" y="${H-2}" text-anchor="middle">${o.xl}</text><line x1="${X(x0)}" y1="${Y(a+b*x0)}" x2="${X(x1)}" y2="${Y(a+b*x1)}" stroke="#FFB547" stroke-width="2" stroke-dasharray="5 4"/>`;
+  pts.forEach(p=>{s+=`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" fill="#7C9CFF" stroke="#0E1422" stroke-width="2"/><text class="ax" x="${(X(p[0])+8).toFixed(1)}" y="${(Y(p[1])+4).toFixed(1)}" style="fill:#B8C7FF">${p[2]}</text>`});
+  el.innerHTML=s+'</svg>';
+}
+function divBars(el,rows,o){
+  const mx=Math.max(...rows.map(r=>Math.abs(r.v)))||1;
+  el.innerHTML=rows.map(r=>`<div class="b-row" style="grid-template-columns:44px 1fr 62px"><div class="b-k"><span>${r.k}</span></div><div class="b-track" style="position:relative;height:11px"><i style="position:absolute;top:0;${r.v>=0?`left:50%;width:${(r.v/mx*50).toFixed(1)}%`:`right:50%;width:${(-r.v/mx*50).toFixed(1)}%`};background:${r.v>=0?'#FFB547':'#7C9CFF'}"></i></div><div class="b-v">${sgn(r.v,2)}%</div></div>`).join('');
+}
+
+/* ---- Aba: Séries e previsão ---- */
+function renderSeries(){
+  const root=$('tab-series');
+  if(!has('indice')||!has('stl')||!has('previsao')){missing(root,!has('indice')?'indice':!has('stl')?'stl':'previsao');return}
+  const ix=AV.indice,st=AV.stl,pr=AV.previsao,bt=pr.backtest;
+  const big=st.choques.reduce((a,c)=>Math.abs(c.z)>Math.abs(a.z)?c:a);
+  const g1=(1-bt.mae_pct.modelo[0]/bt.mae_pct.ingenuo[0])*100;
+  const dv=ix.gas.var_total_constante_pct-ix.gas.var_total_simples_pct;
+  let h=kpiHTML([
+   {ic:'trend',t:'#FFB547',lb:'Gasolina comum a posto constante',val:`${sgn(ix.gas.var_total_constante_pct,1)}%`,ft:`média simples: ${sgn(ix.gas.var_total_simples_pct,1)}% (${sgn(dv,1)} p.p.)`},
+   {ic:'wave',t:'#7C9CFF',lb:'Força da sazonalidade',val:`${fmt(st.forca_sazonal*100,0)}%`,ft:`tendência: ${fmt(st.forca_tendencia*100,0)}% (STL, ciclo de 52 semanas)`},
+   {ic:'alert',t:'#FF6B6B',lb:'Maior choque semanal',val:`${sgn(big.var_pct,1)}%`,ft:`semana de ${big.data}, ${fmt(Math.abs(big.z),1)} desvios robustos`},
+   {ic:'target',t:'#34D3A0',lb:'Erro do modelo, 1 semana',val:`${fmt(bt.mae_pct.modelo[0],2)}%`,ft:`${sgn(-g1,0)}% frente ao ingênuo (${pv(bt.dm_p_h1)})`}
+  ]);
+  h+=sec('Preço a posto constante');
+  h+=card('Índice de preço a posto constante contra média simples',`Gasolina, R$ por litro. A amostra de postos muda de semana para semana; o índice encadeado usa só postos presentes nas duas semanas.`,`<div class="chart" id="s-ix"></div><p class="insight" id="s-ix-i"></p>`+meth(`Para cada semana calcula-se a média das variações log de preço dos mesmos postos entre semanas consecutivas (winsorizadas em ±30%), e encadeia-se. O nível é ancorado na média simples das 8 primeiras semanas, então o nível absoluto é aproximado; o que o índice mede com mais segurança é a variação. Lacunas de cobertura (${ix.lacunas} semana(s)) são interpoladas.`));
+  h+=sec('Estrutura da série');
+  h+=`<div class="grid2">`+card('Tendência e série observada','Decomposição STL robusta (log), em R$ por litro',`<div class="chart" id="s-stl"></div>`)+
+   card('Sazonalidade por mês','Efeito sazonal médio sobre o preço, em %',`<div id="s-saz"></div><p class="insight" id="s-saz-i"></p>`)+`</div>`;
+  h+=card('Choques semanais','As 8 maiores variações em relação ao padrão (z robusto por MAD)',`<div class="jumps" style="border:0;margin:0;padding:0" id="s-ch"></div>`+meth(`z = (variação − mediana) / (1,4826·MAD). Os choques de preço de combustível costumam ter causa externa (câmbio, petróleo, tributos); este painel só os localiza, não os atribui.`));
+  h+=sec('Previsão');
+  h+=`<div class="cols2">`+card(`Previsão de 8 semanas`,`${pr.modelo}, bandas de 80% e 95%`,`<div class="chart" id="s-fan"></div><p class="insight" id="s-fan-i"></p>`)+
+   card('Backtest por horizonte','Erro absoluto médio em %, janela móvel',`<div class="chart" id="s-bt"></div><p class="note">${bt.origens} origens; DM(h=1) ${pv(bt.dm_p_h1)}.</p>`)+`</div>`+meth(`Ordem do ARIMA escolhida por AIC (p,q ≤ 2, com e sem deriva) sobre o log do índice a posto constante. O backtest reestima o modelo em ${bt.origens} origens móveis e compara com o ingênuo (último valor) e com a deriva. O teste de Diebold-Mariano é um t-test simples sobre a diferença de erros em h=1; não corrige autocorrelação em horizontes maiores. A série é curta e o preço tem choques exógenos: bandas de intervalo subestimam eventos de política.`);
+  root.innerHTML=h;
+  lineChart($('s-ix'),{labels:ix.labels,series:[{name:'A posto constante',color:'#FFB547',values:ix.gas.constante},{name:'Média simples',color:'#8B98B2',values:ix.gas.simples,dash:'5 4',w:2}],yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:dtEvery(ix.labels.length),aria:'Índice a posto constante'});
+  $('s-ix-i').textContent=`Desde o início da série a gasolina subiu ${fmt(ix.gas.var_total_constante_pct,1)}% a posto constante, contra ${fmt(ix.gas.var_total_simples_pct,1)}% pela média simples. A maior diferença entre as duas séries chega a ${fmt(ix.gas.vies_max_pct,1)}% em alguma semana: é o viés de composição da amostra.`;
+  lineChart($('s-stl'),{labels:st.labels,series:[{name:'Observado',color:'#8B98B2',values:st.obs,w:1.8},{name:'Tendência',color:'#FFB547',values:st.tendencia,w:2.8}],yFmt:v=>fmt(v,1),tipFmt:v=>brl(v,3),every:dtEvery(st.labels.length),aria:'Tendência STL'});
+  const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  divBars($('s-saz'),st.sazonal_mes.map((v,i)=>({k:M[i],v:v==null?0:v})),{});
+  const smx=st.sazonal_mes.reduce((a,v,i)=>v>a[1]?[i,v]:a,[0,-1e9]),smn=st.sazonal_mes.reduce((a,v,i)=>v<a[1]?[i,v]:a,[0,1e9]);
+  $('s-saz-i').textContent=`O mês sazonalmente mais caro é ${M[smx[0]]} (${sgn(smx[1],2)}%) e o mais barato é ${M[smn[0]]} (${sgn(smn[1],2)}%). A força sazonal de ${fmt(st.forca_sazonal*100,0)}% indica ${st.forca_sazonal<.3?'padrão sazonal fraco: não use o calendário para prever preço':'padrão sazonal relevante'}.`;
+  $('s-ch').innerHTML=st.choques.map(c=>`<span class="jump" style="--c:${c.var_pct>0?'#FF6B6B':'#34D3A0'}"><i></i>${c.data} <b style="color:${c.var_pct>0?'var(--bad)':'var(--good)'}">${sgn(c.var_pct,1)}%</b></span>`).join('');
+  fan($('s-fan'),{hl:pr.hist_labels,h:pr.hist,fl:pr.fc_labels,f:pr.fc,lo80:pr.lo80,hi80:pr.hi80,lo95:pr.lo95,hi95:pr.hi95});
+  $('s-fan-i').textContent=`Em ${pr.fc_labels.at(-1)} o modelo projeta ${brl(pr.fc.at(-1),2)} (intervalo de 80%: ${brl(pr.lo80.at(-1),2)} a ${brl(pr.hi80.at(-1),2)}).`;
+  lineChart($('s-bt'),{labels:bt.horizontes.map(x=>x+' sem'),series:[{name:'Modelo',color:'#FFB547',values:bt.mae_pct.modelo},{name:'Ingênuo',color:'#7C9CFF',values:bt.mae_pct.ingenuo,dash:'5 4'},{name:'Deriva',color:'#8B98B2',values:bt.mae_pct.deriva,dash:'2 4',w:2}],yFmt:v=>fmt(v,1)+'%',tipFmt:v=>fmt(v,2)+'%',height:240,aria:'Erro por horizonte'});
+}
+
+/* ---- Aba: Dinâmica de preços ---- */
+function renderDin(){
+  const root=$('tab-dinamica');
+  if(!has('rigidez')){missing(root,'rigidez');return}
+  const r=AV.rigidez;
+  let h=kpiHTML([
+   {ic:'pulse',t:'#7C9CFF',lb:'Semanas sem mudar o preço',val:`${fmt(r.pct_sem_mudanca,0)}%`,ft:`de ${fmt(r.n_obs/1e6,2)} mi de pares posto-semana`},
+   {ic:'up',t:'#FF6B6B',lb:'Alta média, quando sobe',val:`${sgn(r.alta_media_pct,2)}%`,ft:`mediana ${sgn(r.alta_mediana_pct,2)}%`},
+   {ic:'down',t:'#34D3A0',lb:'Queda média, quando cai',val:`${sgn(r.queda_media_pct,2)}%`,ft:`mediana ${sgn(r.queda_mediana_pct,2)}%`},
+   {ic:'pct',t:'#FFB547',lb:'Mudanças que são altas',val:`${fmt(r.pct_altas_entre_mudancas,0)}%`,ft:'entre as semanas em que o preço mudou'}
+  ]);
+  h+=sec('Rigidez e assimetria (gasolina, posto a posto)');
+  const ass=Math.abs(r.alta_media_pct)-Math.abs(r.queda_media_pct);
+  h+=`<div class="cols2">`+card('Distribuição das variações semanais','Só semanas em que o preço mudou; barras verdes = queda, vermelhas = alta',`<div class="chart" id="d-hist"></div><p class="insight" id="d-hist-i"></p>`)+
+    card('Rigidez por bandeira','% de semanas sem mudança de preço',`<div id="d-band"></div>`)+`</div>`;
+  h+=meth(`Variação log entre duas semanas consecutivas do mesmo posto, winsorizada em ±30%; |Δ| < 0,05% conta como "sem mudança". O teste de Welch compara o tamanho médio das altas com o das quedas; com milhões de observações o p-valor fica minúsculo mesmo para diferenças pequenas, então olhe o tamanho do efeito, não só o p. Não é um teste de "rockets and feathers" completo: isso exige o custo de aquisição (valor_compra), que a base não traz de forma confiável.`);
+  if(has('bandeiras')){
+    const b=AV.bandeiras;
+    h+=sec('Estrutura de mercado');
+    h+=card('Participação das bandeiras na amostra','% de postos distintos observados por trimestre (gasolina)',`<div id="d-share"></div><p class="insight" id="d-share-i"></p>`+meth(`Share de postos presentes na coleta da ANP, não de volume vendido. Como a amostra da ANP varia, mudanças pequenas de share podem ser efeito de cobertura. Bandeiras fora das 6 maiores entram em "Outras".`));
+  }
+  root.innerHTML=h;
+  histChart($('d-hist'),r.hist);
+  $('d-hist-i').textContent=`${ass>0?'As altas são maiores que as quedas':'As quedas são maiores que as altas'} em ${fmt(Math.abs(ass),2)} p.p. na média (${pv(r.welch_p)}). ${r.pct_altas_entre_mudancas>50?'Entre as mudanças, a maioria é de alta.':'Entre as mudanças, a maioria é de queda.'}`;
+  const pb=r.por_bandeira.slice().sort((a,b)=>b.pct_sem_mudanca-a.pct_sem_mudanca);
+  bars($('d-band'),pb.map(x=>({k:x.bandeira,sub:`mudança média de ${fmt(x.mudanca_abs_media_pct,2)}% quando muda`,v:x.pct_sem_mudanca,c:'#7C9CFF'})),{max:100,fmt:v=>fmt(v,0)+'%',color:'#7C9CFF'});
+  if(has('bandeiras')){
+    const b=AV.bandeiras,nm=Object.keys(b.series);
+    stackCols($('d-share'),b.trim,b.series,nm);
+    const top=nm[0],ch=b.series[top].at(-1)-b.series[top][0];
+    $('d-share-i').textContent=`${top} passou de ${fmt(b.series[top][0],1)}% para ${fmt(b.series[top].at(-1),1)}% dos postos observados (${sgn(ch,1)} p.p.), entre ${b.trim[0]} e ${b.trim.at(-1)}.`;
+  }
+}
+
+/* ---- Aba: Regiões e etanol ---- */
+function renderReg(){
+  const root=$('tab-regioes');
+  if(!has('convergencia')&&!has('difusao')&&!has('etanol')){missing(root,'convergencia');return}
+  const cv=AV.convergencia,df=AV.difusao,et=AV.etanol;
+  const k=[];
+  if(cv){k.push({ic:'trend',t:'#7C9CFF',lb:'Dispersão entre UFs',val:`${sgn(cv.cv_inclinacao_pp_ano,2)}`,ft:`p.p. de CV por ano (${pv(cv.cv_p)})`});
+         k.push({ic:'target',t:'#FFB547',lb:'Convergência beta',val:fmt(cv.beta,3),ft:`${cv.beta<0?'UFs mais caras subiram menos':'sem convergência: mais caras subiram mais'} (${pv(cv.beta_p)}, R² ${fmt(cv.beta_r2,2)})`})}
+  if(df){const l=df.lideres[0];k.push({ic:'pin',t:'#34D3A0',lb:'UF que se move primeiro',val:l.uf,ft:`antecipa o restante do país em ${l.lag_melhor} sem (corr ${fmt(l.corr_melhor,2)})`})}
+  if(et){const c=et.tabela.filter(d=>d.p_coint!=null&&d.p_coint<.05).length;k.push({ic:'fuel',t:'#F472B6',lb:'UFs com etanol cointegrado',val:`${c}/${et.tabela.length}`,ft:'log do etanol e da gasolina, Engle-Granger p<0,05'})}
+  let h=kpiHTML(k);
+  if(cv){
+    h+=sec('Convergência de preços entre estados');
+    h+=`<div class="grid2">`+card('Dispersão entre UFs ao longo do tempo','Coeficiente de variação do preço médio da gasolina entre UFs, em %',`<div class="chart" id="r-cv"></div><p class="insight" id="r-cv-i"></p>`)+
+      card('Convergência beta','Preço inicial da UF contra variação até o fim do período',`<div class="chart" id="r-beta"></div>`)+`</div>`;
+    h+=meth(`σ-convergência: tendência linear do CV entre UFs (erro-padrão HAC, 8 defasagens). β-convergência: regressão do log da variação (média das ${cv.janela[0]}–${cv.janela[1]} contra ${cv.janela[2]}–${cv.janela[3]}) sobre o log do preço inicial, com ${cv.pontos.length} UFs; amostra pequena e sem controle de impostos estaduais (ICMS), principal causa de diferença entre UFs.`);
+  }
+  if(df){
+    h+=sec('Difusão de choques');
+    h+=card('Quem lidera o preço','Correlação entre a variação semanal da UF e a do restante do país, deslocada de −4 a +4 semanas',`<div id="r-dif"></div><p class="insight" id="r-dif-i"></p>`+meth(`Correlação cruzada entre Δlog médio de preço da UF na semana t e o do restante do país (excluindo a própria UF) na semana t+k. Lag positivo = a UF se move antes. Correlação não é causalidade: choques nacionais atingem todas as UFs ao mesmo tempo e deixam lag 0 dominante. Linhas ordenadas da mais adiantada para a mais atrasada.`));
+  }
+  if(et){
+    h+=sec('Etanol contra gasolina');
+    h+=`<div class="cols2">`+card('Razão etanol/gasolina por trimestre','Verde = abaixo de 0,70 (etanol compensa); violeta = acima',`<div id="r-eh"></div>`)+
+      card('Persistência e cointegração','Meia-vida do desvio da razão (semanas) e teste de cointegração',`<div class="scroll"><table class="tbl-sm" id="r-et"></table></div><p class="insight" id="r-et-i"></p>`)+`</div>`;
+    h+=meth(`Meia-vida = ln(0,5)/ln(φ), com φ do AR(1) da razão semanal (só quando 0<φ<1). Cointegração por Engle-Granger entre os logs dos preços médios semanais da UF. Razões medidas sobre médias da UF (não do mesmo posto). O limiar de 70% é a regra prática de rendimento do carro flex; a paridade real depende do veículo.`);
+  }
+  root.innerHTML=h;
+  if(cv){
+    lineChart($('r-cv'),{labels:cv.labels,series:[{name:'CV entre UFs',color:'#7C9CFF',values:cv.cv_pct}],yFmt:v=>fmt(v,1)+'%',tipFmt:v=>fmt(v,2)+'%',every:dtEvery(cv.labels.length),aria:'Dispersão entre UFs'});
+    $('r-cv-i').textContent=`A dispersão ${cv.cv_inclinacao_pp_ano<0?'caiu':'subiu'} ${fmt(Math.abs(cv.cv_inclinacao_pp_ano),2)} p.p. por ano (${pv(cv.cv_p)}): ${cv.cv_p<.05?(cv.cv_inclinacao_pp_ano<0?'os preços estão se aproximando entre estados':'os preços estão se afastando entre estados'):'sem tendência estatisticamente distinguível'}.`;
+    scatter($('r-beta'),cv.pontos.map(p=>[p[1],p[3],p[0]]),{aria:'Convergência beta',xl:'Preço inicial (R$/L)',xFmt:v=>fmt(v,1),yFmt:v=>fmt(v,0)+'%'});
+  }
+  if(df){
+    heat($('r-dif'),{rows:df.ufs,cols:df.lags.map(l=>(l>0?'+':'')+l),mat:df.mat,color:corrColor,fmt:v=>fmt(v,2),show:false,leg:`<div class="hm-leg"><span>corr. baixa</span><i style="background:linear-gradient(90deg,rgba(255,181,71,.06),rgba(255,181,71,.96))"></i><span>alta</span></div>`});
+    const a=df.lideres.filter(x=>x.lag_melhor>0).map(x=>x.uf),b=df.lideres.filter(x=>x.lag_melhor<0).map(x=>x.uf);
+    $('r-dif-i').textContent=`${a.length?`Antecipam o país: ${a.join(', ')}. `:'Nenhuma UF antecipa o país de forma clara. '}${b.length?`Seguem o país: ${b.join(', ')}. `:''}As demais se movem junto (lag 0).`;
+  }
+  if(et){
+    heat($('r-eh'),{rows:et.heat.ufs,cols:et.heat.trim.map(t=>t.replace(/^20(\d\d)Q(\d)/,'T$2/$1')),mat:et.heat.mat,color:ratioColor,fmt:v=>fmt(v,2),show:et.heat.trim.length<=14,leg:`<div class="hm-leg"><span>etanol compensa</span><i style="background:linear-gradient(90deg,rgba(52,211,160,.9),rgba(52,211,160,.18),rgba(124,156,255,.14),rgba(124,156,255,.74))"></i><span>não compensa (0,70 no centro)</span></div>`});
+    $('r-et').innerHTML=`<thead><tr><th>UF</th><th class="n">Razão</th><th class="n">≤0,70</th><th class="n">Meia-vida</th><th class="n">Coint.</th></tr></thead><tbody>`+et.tabela.map(d=>`<tr><td><b>${d.uf}</b></td><td class="n">${fmt(d.razao_media,3)}</td><td class="n">${fmt(d.pct_abaixo_70,0)}%</td><td class="n">${d.meia_vida_sem==null?'n/d':fmt(d.meia_vida_sem,0)+' sem'}</td><td class="n">${d.p_coint==null?'n/d':`<span class="badge ${d.p_coint<.05?'g':'a'}">${d.p_coint<.05?'sim':'não'}</span>`}</td></tr>`).join('')+'</tbody>';
+    const mv=et.tabela.map(d=>d.meia_vida_sem).filter(x=>x!=null).sort((a,b)=>a-b);
+    $('r-et-i').textContent=mv.length?`A meia-vida mediana do desvio da razão é de ${fmt(mv[Math.floor(mv.length/2)],0)} semanas: quanto maior, mais lento o mercado corrige um etanol caro ou barato demais.`:'';
+  }
+}
+
+/* ---------- abas ---------- */
+const TABS=[['visao-geral','Visão geral','grid',renderOverview],['geografia','Geografia','pin',renderGeo],['concorrencia','Concorrência','target',renderComp],['anomalias','Anomalias e previsão','alert',renderAnom],['series','Séries e previsão','wave',renderSeries],['dinamica','Dinâmica de preços','layers',renderDin],['regioes','Regiões e etanol','map',renderReg]];
+$('logo').innerHTML=ico('fuel');
+$('tabs').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${ico(t[2])}${t[1]}</a>`).join('');
+let cur=null;
+function show(){
+  const id=(location.hash||'').slice(1),t=TABS.find(x=>x[0]===id)||TABS[0];cur=t;
+  TABS.forEach(x=>{$('tab-'+x[0]).classList.toggle('on',x===t)});
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.t===t[0])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  t[3]();
+}
+initOverview();initGeo();initAnom();
+window.addEventListener('hashchange',show);
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>cur&&cur[3](),150)});
+show();
+</script>
+</body>
+</html>

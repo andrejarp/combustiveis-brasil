@@ -73,13 +73,23 @@ def main():
     print("=" * 60)
     ok = [r for r in resultados if r[3] == "OK"]
     falhas = [r for r in resultados if r[3] != "OK"]
+    # mês corrente ainda não publicado pela ANP (404) é esperado, não é erro
+    esperadas = [r for r in falhas if (r[0], r[1]) == FIM and "404" in r[3]]
+    reais = [r for r in falhas if r not in esperadas]
+
     print(f"Sucesso: {len(ok)} / {len(resultados)}")
-    total_linhas = sum(r[4] for r in ok)
-    print(f"Total de linhas carregadas: {total_linhas:,}")
-    if falhas:
-        print(f"\nFalhas ({len(falhas)}):")
-        for ano, mes, grupo, status, _ in falhas:
+    # nota: são linhas processadas (upsert), não necessariamente novas
+    print(f"Linhas processadas: {sum(r[4] for r in ok):,}")
+
+    if esperadas:
+        print(f"\nAinda não publicados pela ANP ({len(esperadas)}) -- esperado:")
+        for ano, mes, grupo, _, _ in esperadas:
+            print(f"  {ano}-{mes:02d} {grupo}")
+    if reais:
+        print(f"\nFALHAS REAIS ({len(reais)}):")
+        for ano, mes, grupo, status, _ in reais:
             print(f"  {ano}-{mes:02d} {grupo}: {status}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

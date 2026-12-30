@@ -110,3 +110,26 @@ python scripts\atualizar_projeto.py
 ## Licença dos dados
 
 Dados públicos da ANP e do IBGE, sob suas respectivas políticas de dados abertos do governo brasileiro.
+
+## Painel HTML (docs/painel)
+
+Além do Power BI, o pipeline gera um painel web estático, atualizado como **etapa 5/5** do `scripts/atualizar_projeto.py` (a 4/5 roda `analises_avancadas.py`).
+
+- `scripts/gerar_painel_html.py` consulta o PostgreSQL, grava `docs/painel/dados.json` e renderiza `docs/painel/index.html` a partir de `scripts/painel_template.html` (os dados são embutidos no HTML, então o arquivo abre direto no navegador).
+- Rodar isolado: `python scripts/gerar_painel_html.py`. Reaplicar só o template sem banco: `python scripts/gerar_painel_html.py --so-html`.
+- Deve rodar **depois** dos notebooks da etapa 3: inflação, KPIs, HHI, clusters, atípicos, volatilidade, previsão e paridade vêm das tabelas `anp.resultado_*`. Preços mensais, mapa por UF e por bandeira são calculados direto de `fact_preco`.
+- Se algum notebook falhar, a etapa 4 é pulada (o painel leria resultados defasados).
+
+Limitações conhecidas:
+- Os nomes dos 3 perfis de município ("Mercados maduros", "Pequenos e concentrados", "Instáveis") são uma regra sobre as médias do cluster (função `nomear_clusters`), não saída do modelo. Se o k-means mudar de k ou de perfil, revise.
+- Municípios, postos e bandeiras vêm sem acento e em maiúsculas do banco; `bonito()` corrige só um conjunto pequeno de palavras.
+- O preço "atual" do painel é a média do **último mês da série**, que pode estar incompleto.
+- Na primeira execução, `validar()` compara 36 pontos históricos (2023) com os valores do modelo Power BI; divergência indica erro no SQL.
+
+### Análises avançadas (scripts/analises_avancadas.py)
+
+Requer `pip install statsmodels scipy`. Lê preços posto-semana do Postgres, grava `docs/painel/analises.json` e o painel as exibe em 3 abas (Séries e previsão, Dinâmica de preços, Regiões e etanol).
+
+Análises: índice a posto constante (corrige viés de composição da amostra), STL e choques, rigidez e assimetria de preço, convergência (σ e β) entre UFs, difusão/lead-lag entre UFs, etanol (meia-vida e cointegração), share de bandeiras, previsão ARIMA com backtest móvel.
+
+Status de validação: a lógica foi testada só com dados sintéticos; o SQL e os resultados reais ainda precisam ser conferidos na primeira execução. Cada análise falha de forma isolada (erro vai para `analises.json["erros"]`). Limites: sem custo de aquisição não há teste completo de "rockets and feathers"; convergência sem controle de ICMS; share de bandeira é de postos na amostra, não de volume.
