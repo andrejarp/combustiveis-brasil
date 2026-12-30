@@ -56,7 +56,8 @@ class Tee:
 def rodar(comando: list[str], descricao: str, cwd: Path = RAIZ) -> bool:
     print(f"\n{'=' * 70}\n{descricao}\n{'=' * 70}")
     resultado = subprocess.run(
-        comando, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+        comando, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        encoding="utf-8", errors="replace",  # nbconvert escreve UTF-8; sem isso o Windows decodifica em cp1252 e quebra no "Á" do caminho
     )
     print(resultado.stdout)
     if resultado.returncode != 0:

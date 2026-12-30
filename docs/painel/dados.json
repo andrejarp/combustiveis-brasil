@@ -914,7 +914,7 @@
   "inicio": "jan/2023",
   "fim": "nov/2026",
   "ultima_coleta": "30/11/2026",
-  "gerado_em": "13/12/2026 15:12"
+  "gerado_em": "30/12/2026 11:33"
  },
  "AV": {
   "indice": {
@@ -6072,7 +6072,7 @@
   },
   "erros": {},
   "meta": {
-   "gerado_em": "13/12/2026 15:09",
+   "gerado_em": "30/12/2026 11:33",
    "semanas": 205,
    "postos": 15109,
    "linhas": 2336724
