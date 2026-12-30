@@ -23,7 +23,7 @@ IBGE/IPCA (API)  ────┘                                                
 - **Limpeza** (`src/transform/clean.py`): normaliza decimal com vírgula, encoding, categorias de produto, endereços incompletos — cada regra documentada com o caso real que a motivou.
 - **Carga** (`src/load/loader.py`): upsert idempotente em modelo dimensional (fato + dimensões) no PostgreSQL.
 - **Análise** (`notebooks/`): 14 notebooks, cada um validado com dado real antes de ser considerado concluído.
-- **Dashboard**: Power BI conectado direto ao Postgres, com 4 páginas (Visão Geral, Geografia, Concorrência, Anomalias & Previsão).
+- **Dashboard**: Power BI conectado direto ao Postgres, com 6 páginas (Visão Geral, Geografia, Concorrência, Anomalias & Previsão, Mercado, Dinâmica), e um [painel web interativo](https://andrejarp.github.io/combustiveis-brasil/docs/painel/).
 - **Atualização**: `scripts/atualizar_projeto.py` automatiza baixar dado novo, recarregar o banco e reexportar os resultados — um comando por mês.
 
 ## Estrutura do repositório
@@ -85,9 +85,13 @@ python scripts\atualizar_projeto.py
 - "Competição vs. preço" usa número absoluto de postos, sem normalizar por população — uma extensão futura natural seria trazer dado populacional do IBGE.
 - A análise de sazonalidade mensal foi inconclusiva (só 3 anos completos de dado, com 2025 quebrando o padrão dos 2 anos anteriores) — reportado honestamente como tal, não forçado.
 
+## Painel interativo
+
+**[Abrir o painel interativo](https://andrejarp.github.io/combustiveis-brasil/docs/painel/)** — versão web do dashboard (HTML estático gerado por `scripts/gerar_painel_html.py`, com os dados embutidos), atualizada a cada execução de `scripts/atualizar_projeto.py`. Detalhes na seção [Painel HTML](#painel-html-docspainel).
+
 ## Dashboard Power BI
 
-4 páginas conectadas direto ao PostgreSQL, cada uma resumindo um grupo de análises do Jupyter.
+6 páginas conectadas direto ao PostgreSQL, cada uma resumindo um grupo de análises do Jupyter. Prints atualizados em 30/12/2026 (dados até nov/2026).
 
 **Página 1 — Visão Geral:** KPIs (preço atual, variação mensal, inflação acumulada) e evolução do preço nacional vs. IPCA.
 
@@ -104,6 +108,14 @@ python scripts\atualizar_projeto.py
 **Página 4 — Anomalias & Previsão:** postos com preço atípico, postos mais voláteis, previsão de preço vs. real.
 
 ![Anomalias e Previsão](docs/imagens/powerbi_pagina4_anomalias_previsao.png)
+
+**Página 5 — Mercado:** prêmio de preço por bandeira, efeito da concentração (HHI) no preço, dispersão de preço e cobertura da coleta.
+
+![Mercado](docs/imagens/powerbi_pagina5_mercado.png)
+
+**Página 6 — Dinâmica:** choques semanais, paridade etanol/gasolina ao longo do tempo, correlação ANP × IPCA e previsão vs. baseline.
+
+![Dinâmica](docs/imagens/powerbi_pagina6_dinamica.png)
 
 > O arquivo `.pbix` não está incluído no repositório — ele depende de uma conexão ativa com o PostgreSQL local, então não funcionaria fora da máquina onde foi construído. As imagens acima refletem o dashboard funcionando com o banco completo.
 
